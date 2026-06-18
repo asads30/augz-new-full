@@ -19,9 +19,16 @@ class ComplaintController extends Controller
             $query->where('status', $request->status);
         }
 
-        $complaints = $query->paginate(20);
+        $complaints = $query->paginate(20)->withQueryString();
 
-        return ComplaintResource::collection($complaints)->response();
+        $counts = Complaint::query()
+            ->selectRaw('status, count(*) as count')
+            ->groupBy('status')
+            ->pluck('count', 'status');
+
+        return ComplaintResource::collection($complaints)
+            ->additional(['counts' => $counts])
+            ->response();
     }
 
     public function show(Complaint $complaint): ComplaintResource

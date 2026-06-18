@@ -13,7 +13,7 @@
           :class="activeStatus === tab.value
             ? 'bg-white dark:bg-gray-700 text-gray-900 dark:text-white shadow-sm'
             : 'text-gray-400 hover:text-gray-700 dark:hover:text-gray-200'"
-          @click="activeStatus = tab.value"
+          @click="activeStatus = tab.value; page = 1"
         >
           {{ tab.label }}
           <span
@@ -43,7 +43,7 @@
         </thead>
         <tbody class="divide-y divide-gray-50 dark:divide-gray-800">
           <tr
-            v-for="item in filtered"
+            v-for="item in items"
             :key="item.id"
             class="hover:bg-gray-50 dark:hover:bg-gray-800/50 transition-colors cursor-pointer"
             @click="openEdit(item)"
@@ -79,11 +79,15 @@
               </div>
             </td>
           </tr>
-          <tr v-if="!filtered.length">
+          <tr v-if="!items.length">
             <td colspan="6" class="px-5 py-12 text-center text-gray-400">Нет жалоб</td>
           </tr>
         </tbody>
       </table>
+    </div>
+
+    <div v-if="(data?.meta?.last_page ?? 1) > 1" class="flex justify-center mt-6">
+      <UPagination v-model:page="page" :total="total" :items-per-page="20" />
     </div>
   </div>
 
@@ -309,6 +313,7 @@ const saving      = ref(false)
 const saveError   = ref('')
 const responseMessageError = ref('')
 const activeStatus = ref('all')
+const page = ref(1)
 const responseFileInput = ref<HTMLInputElement | null>(null)
 const newResponseFiles = ref<File[]>([])
 
@@ -356,26 +361,16 @@ const form = reactive<FormState>({ status: 'new', admin_note: '', response_messa
 
 const { data, pending, refresh } = await useAsyncData(
   'admin-complaints',
-  () => apiFetch<{ data: any[] }>('/admin/complaints'),
+  () => apiFetch<any>(
+    `/admin/complaints?page=${page.value}` +
+    (activeStatus.value !== 'all' ? `&status=${activeStatus.value}` : ''),
+  ),
+  { watch: [page, activeStatus], server: false },
 )
 
-const items   = computed(() => data.value?.data ?? [])
-const total   = computed(() => items.value.length)
-
-const filtered = computed(() =>
-  activeStatus.value === 'all'
-    ? items.value
-    : items.value.filter(i => i.status === activeStatus.value),
-)
-
-const counts = computed(() => {
-  const c: Record<string, number> = {}
-  for (const s of statuses) {
-    const n = items.value.filter(i => i.status === s.value).length
-    if (n) c[s.value] = n
-  }
-  return c
-})
+const items = computed(() => data.value?.data ?? [])
+const total = computed(() => data.value?.meta?.total ?? 0)
+const counts = computed<Record<string, number>>(() => data.value?.meta?.counts ?? {})
 
 function openEdit(item: any) {
   editItem.value          = item
