@@ -201,7 +201,7 @@
                         {{ translateTag(tag) }}
                       </span>
                     </div>
-                    <span class="text-xs sm:text-sm font-semibold text-(--theme-color) flex items-center gap-1 opacity-0 group-hover:opacity-100 transition-opacity shrink-0 ml-4">
+                    <span @click.prevent.stop="openUrl(article.source_url)"  class="text-xs sm:text-sm font-semibold text-(--theme-color) flex items-center gap-1 opacity-0 group-hover:opacity-100 transition-opacity shrink-0 ml-4">
                       {{ t('news_page.read') }} →
                     </span>
                   </div>
