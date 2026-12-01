@@ -1,0 +1,26 @@
+# Локальная разработка:
+#   docker compose -f docker-compose.dev.yml up -d
+#   cd front && npm run dev     (http://localhost:3000)
+#   cd admin && npm run dev     (http://localhost:4000)
+services:
+  db:
+    image: postgres:16-alpine
+    environment:
+      POSTGRES_DB: augz
+      POSTGRES_USER: postgres
+      POSTGRES_PASSWORD: postgres
+    ports: ['5434:5432']
+    volumes: [augz_dev_db:/var/lib/postgresql/data]
+
+  back:
+    build: { context: ./back, dockerfile: docker/dev.Dockerfile }
+    env_file: ./back/.env
+    environment:
+      DB_HOST: db
+      DB_PORT: 5432
+    ports: ['8000:8000']
+    volumes: [./back:/var/www]
+    depends_on: [db]
+
+volumes:
+  augz_dev_db:
