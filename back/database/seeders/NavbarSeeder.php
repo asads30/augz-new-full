@@ -43,9 +43,14 @@ class NavbarSeeder extends Seeder
                 'position' => 6,
             ],
             [
+                'label' => ['ru' => 'Магазин', 'uz' => "Do'kon", 'en' => 'Shop'],
+                'href'  => '/shop',
+                'position' => 7,
+            ],
+            [
                 'label' => ['ru' => 'Контакты', 'uz' => 'Aloqa', 'en' => 'Contacts'],
                 'href'  => '/contacts',
-                'position' => 7,
+                'position' => 8,
             ],
         ];
 

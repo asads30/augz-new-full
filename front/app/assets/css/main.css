@@ -32,3 +32,19 @@ body {
     display: none;
     animation: nameofanimation 3s linear;
 }
+
+/* Магазин /shop — анимации окон */
+@keyframes shop-sheet-in { from { transform: translateY(100%); } to { transform: none; } }
+@keyframes shop-drawer-in { from { transform: translateX(100%); } to { transform: none; } }
+@keyframes shop-pop { 0% { transform: scale(1); } 40% { transform: scale(1.25); } 100% { transform: scale(1); } }
+@keyframes shop-scan { 0%, 100% { transform: translateY(0); } 50% { transform: translateY(196px); } }
+.shop-sheet { animation: shop-sheet-in .4s cubic-bezier(.22,1,.36,1); }
+.shop-drawer { animation: shop-sheet-in .4s cubic-bezier(.22,1,.36,1); }
+@media (min-width: 640px) {
+    .shop-sheet { animation: none; }
+    .shop-drawer { animation: shop-drawer-in .4s cubic-bezier(.22,1,.36,1); }
+}
+.shop-pop { animation: shop-pop .45s cubic-bezier(.22,1,.36,1); }
+@media (prefers-reduced-motion: reduce) {
+    .shop-sheet, .shop-drawer, .shop-pop { animation: none; }
+}

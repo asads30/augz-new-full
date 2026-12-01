@@ -42,3 +42,96 @@ Artisan::command('videos:sync-titles', function () {
 
     $this->info("Обновлено {$updated} из {$videos->count()} видео.");
 })->purpose('Sync video titles from YouTube oEmbed API');
+
+/*
+|--------------------------------------------------------------------------
+| Магазин /shop
+|--------------------------------------------------------------------------
+*/
+
+use App\Models\Shop\Product;
+use App\Services\Shop\FileService;
+use App\Services\Shop\OrderService;
+use App\Services\Shop\ShopBot;
+use Illuminate\Support\Facades\Schedule;
+
+// «Оплачен, данных нет» → группа менеджеров (cron: * * * * * php artisan schedule:run)
+Schedule::call(fn () => OrderService::checkMissingData())->everyMinute()->name('shop-missing-data')->withoutOverlapping();
+
+Artisan::command('shop:import {dir : папка с материалами} {--fresh : удалить товары без заказов перед импортом}', function (string $dir) {
+    $catalog = json_decode(file_get_contents(resource_path('shop/catalog.json')), true);
+    $dir = rtrim($dir, '/');
+    $imageCache = [];
+    // "polo.png#left" — левая половина картинки (фото «перед/спина» на одном кадре)
+    $image = function (string $spec) use ($dir, &$imageCache) {
+        if (isset($imageCache[$spec])) return $imageCache[$spec];
+        [$file, $part] = array_pad(explode('#', $spec), 2, null);
+        $path = "{$dir}/{$file}";
+        if (! is_file($path)) throw new RuntimeException("Нет файла {$path}");
+        if ($part) {
+            $src = imagecreatefromstring(file_get_contents($path));
+            $w = imagesx($src);
+            $h = imagesy($src);
+            $crop = imagecrop($src, ['x' => $part === 'left' ? 0 : intdiv($w, 2), 'y' => 0, 'width' => intdiv($w, 2), 'height' => $h]);
+            $tmp = tempnam(sys_get_temp_dir(), 'img').'.png';
+            imagepng($crop, $tmp);
+            $path = $tmp;
+        }
+        return $imageCache[$spec] = FileService::saveImage($path);
+    };
+
+    if ($this->option('fresh')) {
+        foreach (Product::all() as $p) {
+            $used = \App\Models\Shop\OrderItem::whereIn('variant_id', $p->variants()->pluck('id'))->exists();
+            $used ? $p->update(['is_visible' => false]) : $p->delete();
+        }
+    }
+
+    foreach ($catalog['products'] as $i => $p) {
+        $this->line("→ {$p['slug']}");
+        $images = array_map($image, $p['images']);
+        $product = Product::updateOrCreate(['slug' => $p['slug']], [
+            'kind' => $p['kind'], 'title' => $p['title'], 'description' => $p['description'], 'translations' => $p['translations'],
+            'images' => $images, 'in_stock' => true, 'is_visible' => true, 'sort_order' => $i + 1,
+        ]);
+        $product->variants()->delete();
+        foreach ($p['variants'] as $j => $v) {
+            $product->variants()->create([
+                'format' => $v['format'], 'language' => $v['language'] ?? null, 'label' => $v['label'] ?? '',
+                'label_translations' => $v['label_translations'] ?? [], 'price' => $v['price'], 'in_stock' => true, 'sort_order' => $j,
+                'pdf_path' => isset($v['pdf']) ? FileService::savePdf("{$dir}/{$v['pdf']}") : null,
+                'image' => isset($v['image']) ? $image($v['image']) : null,
+            ]);
+        }
+    }
+    $this->info('Готово: '.count($catalog['products']).' товаров. Цены — заглушки, проверьте в админке.');
+})->purpose('Импорт стартового каталога магазина из папки материалов');
+
+Artisan::command('shop:bot-poll', function () {
+    $bot = app(ShopBot::class);
+    if (! $bot->enabled()) {
+        $this->error('TELEGRAM_BOT_TOKEN не задан');
+        return 1;
+    }
+    $bot->api('deleteWebhook');
+    $this->info('Бот запущен (long polling). Ctrl+C — остановить.');
+    $offset = 0;
+    while (true) {
+        $updates = $bot->api('getUpdates', ['offset' => $offset, 'timeout' => 25]);
+        foreach ($updates as $u) {
+            $offset = $u['update_id'] + 1;
+            try {
+                $bot->handleUpdate($u);
+            } catch (\Throwable $e) {
+                $this->error($e->getMessage());
+            }
+        }
+        OrderService::checkMissingData();
+    }
+})->purpose('Telegram-бот магазина в режиме long polling (для разработки)');
+
+Artisan::command('shop:bot-webhook', function () {
+    $url = rtrim(config('shop.api_url'), '/').'/api/shop/tg/webhook';
+    $res = app(ShopBot::class)->api('setWebhook', ['url' => $url, 'secret_token' => config('shop.telegram.webhook_secret'), 'allowed_updates' => ['message', 'callback_query']]);
+    $this->info("Webhook: {$url} → ".json_encode($res));
+})->purpose('Подключить webhook Telegram-бота магазина');

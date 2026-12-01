@@ -36,6 +36,22 @@
           {{ link.label }}
         </NuxtLink>
 
+
+        <div class="my-1 border-t border-gray-100 dark:border-gray-800" />
+        <p class="px-3 pt-1 pb-0.5 text-[10px] font-bold uppercase tracking-widest text-gray-300 dark:text-gray-600">Магазин</p>
+        <NuxtLink
+          v-for="link in shopLinks"
+          :key="link.to"
+          :to="link.to"
+          class="flex items-center gap-2.5 px-3 py-2 rounded-lg text-sm font-medium transition-colors"
+          :class="$route.path.startsWith(link.to)
+            ? 'bg-primary-50 dark:bg-primary-950 text-primary-600 dark:text-primary-400'
+            : 'text-gray-600 dark:text-gray-400 hover:bg-gray-100 dark:hover:bg-gray-800 hover:text-gray-900 dark:hover:text-white'"
+        >
+          <UIcon :name="link.icon" class="w-4 h-4 shrink-0" />
+          {{ link.label }}
+        </NuxtLink>
+
         <div class="my-1 border-t border-gray-100 dark:border-gray-800" />
         <p class="px-3 pt-1 pb-0.5 text-[10px] font-bold uppercase tracking-widest text-gray-300 dark:text-gray-600">Система</p>
         <NuxtLink
@@ -72,6 +88,15 @@
 defineOptions({ name: 'DefaultLayout' })
 
 const { user, logout } = useAuth()
+const shopRole = useShopRole()
+const shopLinks = computed(() => [
+  { to: '/shop/orders',    icon: 'i-lucide-shopping-bag',  label: 'Заказы' },
+  { to: '/shop/callbacks', icon: 'i-lucide-phone-call',    label: 'Перезвонить' },
+  ...(shopRole.value === 'admin' ? [
+    { to: '/shop/products', icon: 'i-lucide-package',      label: 'Товары' },
+    { to: '/shop/settings', icon: 'i-lucide-sliders-horizontal', label: 'Настройки магазина' },
+  ] : []),
+])
 
 const navLinks = [
   { to: '/pages/home',       icon: 'i-lucide-layout',      label: 'Главная' },

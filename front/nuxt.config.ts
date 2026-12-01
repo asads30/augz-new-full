@@ -32,8 +32,9 @@ export default defineNuxtConfig({
 
   sitemap: {
     sources: ['/api/__sitemap__/urls'],
-    exclude: ['/report'],
+    exclude: ['/report', '/shop/pay/**', '/uz/shop/pay/**', '/en/shop/pay/**'],
     urls: [
+      { loc: '/shop', priority: 0.9, changefreq: 'weekly' },
       { loc: '/privacy', priority: 0.5, changefreq: 'yearly' },
       { loc: '/appeals-rules', priority: 0.5, changefreq: 'yearly' },
     ],
@@ -44,6 +45,7 @@ export default defineNuxtConfig({
       yandexMapsApiKey: process.env.NUXT_PUBLIC_YANDEX_MAPS_API_KEY ?? '',
       apiBase: process.env.NUXT_PUBLIC_API_BASE ?? 'http://localhost:8000/api',
       siteUrl: process.env.NUXT_PUBLIC_SITE_URL ?? 'https://augz.uz',
+      gtmId: process.env.NUXT_PUBLIC_GTM_ID ?? '',
     },
   },
 

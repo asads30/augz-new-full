@@ -1,7 +1,10 @@
+import { shopMessages } from './shop'
+
 export default defineI18nConfig(() => ({
   legacy: false,
   messages: {
     ru: {
+      shop: shopMessages.ru,
       lang: {
         ru: 'RU',
         uz: 'UZ',
@@ -503,6 +506,7 @@ export default defineI18nConfig(() => ({
     },
 
     uz: {
+      shop: shopMessages.uz,
       lang: {
         ru: 'RU',
         uz: 'UZ',
@@ -1003,6 +1007,7 @@ export default defineI18nConfig(() => ({
     },
 
     en: {
+      shop: shopMessages.en,
       lang: {
         ru: 'RU',
         uz: 'UZ',

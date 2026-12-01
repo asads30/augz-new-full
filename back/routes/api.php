@@ -171,3 +171,64 @@ Route::middleware('auth:sanctum')->prefix('admin')->group(function () {
     Route::delete('/complaints/{complaint}', [AdminComplaintController::class, 'destroy']);
     Route::delete('/complaints/{complaint}/files', [AdminComplaintController::class, 'deleteResponseFile']);
 });
+
+/*
+|--------------------------------------------------------------------------
+| Магазин /shop
+|--------------------------------------------------------------------------
+*/
+
+use App\Http\Controllers\Api\Shop\ShopController;
+use App\Http\Controllers\Api\Shop\WebhookController;
+use App\Http\Controllers\Api\Admin\Shop\ProductController as ShopProductController;
+use App\Http\Controllers\Api\Admin\Shop\OrderController as ShopOrderController;
+use App\Http\Controllers\Api\Admin\Shop\MiscController as ShopMiscController;
+
+Route::prefix('shop')->group(function () {
+    Route::get('/products', [ShopController::class, 'products']);
+    Route::get('/settings', [ShopController::class, 'settings']);
+    Route::post('/orders', [ShopController::class, 'store'])->middleware('throttle:20,1');
+    Route::get('/orders/{token}', [ShopController::class, 'show']);
+    Route::get('/orders/{token}/status', [ShopController::class, 'status']);
+    Route::get('/orders/{token}/qr/{provider}', [ShopController::class, 'qr']);
+    Route::post('/orders/{token}/refresh', [ShopController::class, 'refresh']);
+    Route::post('/orders/{token}/fake-pay', [ShopController::class, 'fakePay']);
+    Route::post('/callback', [ShopController::class, 'callback'])->middleware('throttle:10,1');
+    Route::get('/d/{token}', [ShopController::class, 'download']);
+
+    // серверные уведомления платёжных систем и Telegram
+    Route::post('/pay/click/prepare', [WebhookController::class, 'clickPrepare']);
+    Route::post('/pay/click/complete', [WebhookController::class, 'clickComplete']);
+    Route::post('/pay/payme', [WebhookController::class, 'payme']);
+    Route::post('/tg/webhook', [WebhookController::class, 'telegram']);
+});
+
+Route::middleware('auth:sanctum')->prefix('admin/shop')->group(function () {
+    Route::get('/me', [ShopMiscController::class, 'me']);
+
+    Route::get('/products', [ShopProductController::class, 'index']);
+    Route::post('/products', [ShopProductController::class, 'store']);
+    Route::post('/products/reorder', [ShopProductController::class, 'reorder']);
+    Route::get('/products/{product}', [ShopProductController::class, 'show']);
+    Route::put('/products/{product}', [ShopProductController::class, 'update']);
+    Route::delete('/products/{product}', [ShopProductController::class, 'destroy']);
+    Route::post('/upload/image', [ShopProductController::class, 'uploadImage']);
+    Route::post('/upload/pdf', [ShopProductController::class, 'uploadPdf']);
+
+    Route::get('/orders', [ShopOrderController::class, 'index']);
+    Route::post('/orders', [ShopOrderController::class, 'store']);
+    Route::get('/orders/export', [ShopOrderController::class, 'export']);
+    Route::get('/orders/{order}', [ShopOrderController::class, 'show']);
+    Route::patch('/orders/{order}', [ShopOrderController::class, 'update']);
+    Route::post('/orders/{order}/status', [ShopOrderController::class, 'setStatus']);
+    Route::post('/orders/{order}/refund', [ShopOrderController::class, 'refund']);
+    Route::post('/orders/{order}/comment', [ShopOrderController::class, 'comment']);
+    Route::post('/orders/{order}/downloads', [ShopOrderController::class, 'reissueDownloads']);
+
+    Route::get('/callbacks', [ShopMiscController::class, 'callbacks']);
+    Route::post('/callbacks/{callback}/handled', [ShopMiscController::class, 'callbackHandled']);
+    Route::get('/settings', [ShopMiscController::class, 'settings']);
+    Route::put('/settings', [ShopMiscController::class, 'saveSettings']);
+    Route::get('/users', [ShopMiscController::class, 'users']);
+    Route::post('/users', [ShopMiscController::class, 'saveUser']);
+});
