@@ -63,7 +63,7 @@ class MiscController extends Controller
         ]);
         if ($v->fails()) throw new ShopException('validation: '.$v->errors()->first(), 422);
         $d = $v->validated();
-        $row = ['name' => $d['name'], 'email' => $d['email'], 'role' => $d['role'], 'tg_user_id' => $d['tg_user_id'] ?: null];
+        $row = ['name' => $d['name'], 'email' => $d['email'], 'role' => $d['role'], 'tg_user_id' => ($d['tg_user_id'] ?? null) ?: null];
         if (! empty($d['password'])) $row['password'] = $d['password'];
         $user = ! empty($d['id']) ? tap(User::find($d['id']))->update($row) : User::create($row);
         return response()->json($user->only(['id', 'name', 'email', 'role', 'tg_user_id']));
