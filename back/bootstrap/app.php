@@ -17,6 +17,10 @@ return Application::configure(basePath: dirname(__DIR__))
         $middleware->api(prepend: [
             \Illuminate\Http\Middleware\HandleCors::class,
         ]);
+
+        // За обратным прокси (Railway, nginx, Cloudflare) — верим X-Forwarded-Proto,
+        // иначе asset() отдаёт http:// ссылки на https-сайте и браузер блокирует картинки
+        $middleware->trustProxies(at: '*');
     })
     ->withExceptions(function (Exceptions $exceptions): void {
         $exceptions->shouldRenderJsonWhen(function (Request $request) {
