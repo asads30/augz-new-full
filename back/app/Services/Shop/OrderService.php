@@ -40,7 +40,7 @@ class OrderService
             if (! $v || ! $v->product->is_visible) throw new ShopException('variant_not_found');
             if (! $v->available()) throw new ShopException('out_of_stock');
             $digital = $v->isDigital();
-            $qty = $digital ? 1 : max(1, min(20, (int) $l['qty']));
+            $qty = $digital ? 1 : max(1, min(100, (int) $l['qty']));
             $items[] = [
                 'variant_id'    => $v->id,
                 'title'         => $v->product->titleIn($locale),

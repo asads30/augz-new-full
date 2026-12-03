@@ -135,3 +135,32 @@ Artisan::command('shop:bot-webhook', function () {
     $res = app(ShopBot::class)->api('setWebhook', ['url' => $url, 'secret_token' => config('shop.telegram.webhook_secret'), 'allowed_updates' => ['message', 'callback_query']]);
     $this->info("Webhook: {$url} → ".json_encode($res));
 })->purpose('Подключить webhook Telegram-бота магазина');
+
+Artisan::command('shop:tg-check', function () {
+    $bot = app(ShopBot::class);
+    if (! $bot->enabled()) {
+        $this->error('TELEGRAM_BOT_TOKEN не задан.');
+        return 1;
+    }
+    $me = $bot->api('getMe');
+    if (! $me) {
+        $this->error('Токен не принят Telegram — проверьте TELEGRAM_BOT_TOKEN.');
+        return 1;
+    }
+    $this->info("Бот: @{$me['username']} (TELEGRAM_BOT_USERNAME должен быть {$me['username']})");
+
+    // группы, где бот видел сообщения (работает, пока webhook не подключён)
+    $updates = $bot->api('getUpdates', ['limit' => 100]);
+    $chats = collect($updates)->map(fn ($u) => ($u['message'] ?? $u['my_chat_member'] ?? [])['chat'] ?? null)
+        ->filter(fn ($c) => $c && in_array($c['type'], ['group', 'supergroup'], true))->unique('id');
+    if ($chats->isEmpty()) {
+        $this->warn('Групп не видно: добавьте бота в группу менеджеров и напишите там любое сообщение, затем повторите.');
+    }
+    foreach ($chats as $c) $this->line("  группа «{$c['title']}» → TELEGRAM_MANAGERS_CHAT_ID={$c['id']}");
+
+    $group = config('shop.telegram.managers_chat_id');
+    if ($group) {
+        $ok = $bot->api('sendMessage', ['chat_id' => $group, 'text' => '✅ Магазин dxu.uz подключён: сюда будут приходить заказы и заявки «Перезвоните мне».']);
+        $ok ? $this->info("Тестовое сообщение отправлено в {$group}") : $this->error("Не удалось написать в {$group}: бот добавлен в группу?");
+    }
+})->purpose('Проверка Telegram-бота магазина: токен, ID группы менеджеров, тестовое сообщение');

@@ -1,5 +1,5 @@
 {
-  "_note": "Стартовый каталог магазина. Цены — ЗАГЛУШКИ до утверждения ассоциацией; ИКПУ заполняются в админке.",
+  "_note": "Стартовый каталог. Цена печатной «Тендерчи / Вход без приглашения» — как на asaxiy.uz (439 000); остальные цены — заглушки. ИКПУ заполняются в админке.",
   "products": [
     {
       "slug": "metodicheskoe-posobie-zakazchikov",
@@ -16,35 +16,81 @@
           "description": "A practical guide to running procurement lawfully, transparently and efficiently.\n\nThe guide follows the procurement life cycle — from defining needs and planning to contract performance, payment, reporting and handling complaints. Each section gives a step-by-step algorithm, typical mistakes and how to avoid them.\n\nFor public and corporate customers, procurement committee members, managers and lawyers. 168 pages. IJOD NASHR, 2026."
         }
       },
-      "images": ["guide-ru-cover.jpg", "guide-uz-cover.jpg"],
+      "images": [
+        "guide-ru-cover.jpg",
+        "guide-uz-cover.jpg"
+      ],
       "variants": [
-        { "format": "print",   "language": "ru", "price": 120000 },
-        { "format": "print",   "language": "uz", "price": 120000, "image": "guide-uz-cover.jpg" },
-        { "format": "digital", "language": "ru", "price": 60000, "pdf": "guide-ru.pdf" },
-        { "format": "digital", "language": "uz", "price": 60000, "pdf": "guide-uz.pdf", "image": "guide-uz-cover.jpg" }
+        {
+          "format": "print",
+          "language": "ru",
+          "price": 120000
+        },
+        {
+          "format": "print",
+          "language": "uz",
+          "price": 120000,
+          "image": "guide-uz-cover.jpg"
+        },
+        {
+          "format": "digital",
+          "language": "ru",
+          "price": 60000,
+          "pdf": "guide-ru.pdf"
+        },
+        {
+          "format": "digital",
+          "language": "uz",
+          "price": 60000,
+          "pdf": "guide-uz.pdf",
+          "image": "guide-uz-cover.jpg"
+        }
       ]
     },
     {
       "slug": "vhod-bez-priglasheniya-tendery",
       "kind": "book",
       "title": "Вход без приглашения. Тендеры",
-      "description": "Камол Ниязов. Как попасть на «закрытые тендеры» и выиграть их.\n\nКнига-проводник, выросшая из 12 лет практики автора в закупках на УзРТСБ. Тендеры — не рулетка и не тайный сговор, а алгоритм: как находить подходящие лоты, читать задание, без ошибок готовить заявку, считать маржу, защищаться от валютных колебаний и обходить коррупционные «мины».\n\nДля предпринимателей, менеджеров по продажам и руководителей. 464 страницы. «IJOD NASHR», 2025.",
+      "description": "Камол Ниязов. Как попасть на «закрытые тендеры» и выиграть их.\n\nКнига-проводник, выросшая из 12 лет практики автора в закупках на УзРТСБ. Тендеры — не рулетка и не тайный сговор, а алгоритм: как находить подходящие лоты, читать задание, без ошибок готовить заявку, считать маржу, защищаться от валютных колебаний и обходить коррупционные «мины».\n\nДля предпринимателей, менеджеров по продажам и руководителей. Твёрдая обложка, формат A5, 464 страницы. «IJOD NASHR», 2025.",
       "translations": {
         "uz": {
           "title": "Tenderchi: tizim siri",
-          "description": "Kamol Niyazov. «Chaqirilmagan» tenderlarga qanday kirish va ularda g'olib bo'lish haqida.\n\nMuallifning O'zRTXB'dagi 12 yillik amaliy tajribasidan tug'ilgan kitob. Tender — ruletka ham, yashirin kelishuv ham emas, balki algoritm: mos lotlarni topish, topshiriqni o'qish, arizani xatosiz tayyorlash, foydani hisoblash, valyuta tebranishlaridan himoyalanish va korrupsion «mina»larni chetlab o'tish.\n\nTadbirkorlar, savdo menejerlari va rahbarlar uchun. 464 bet. «IJOD NASHR», 2025."
+          "description": "Kamol Niyazov. «Chaqirilmagan» tenderlarga qanday kirish va ularda g'olib bo'lish haqida.\n\nMuallifning O'zRTXB'dagi 12 yillik amaliy tajribasidan tug'ilgan kitob. Tender — ruletka ham, yashirin kelishuv ham emas, balki algoritm: mos lotlarni topish, topshiriqni o'qish, arizani xatosiz tayyorlash, foydani hisoblash, valyuta tebranishlaridan himoyalanish va korrupsion «mina»larni chetlab o'tish.\n\nTadbirkorlar, savdo menejerlari va rahbarlar uchun. Qattiq muqova, A5 format, 464 bet. «IJOD NASHR», 2025."
         },
         "en": {
           "title": "Entry Without Invitation. Tenders",
-          "description": "Kamol Niyazov. How to get into “closed tenders” — and win them.\n\nA field guide built on the author’s 12 years of procurement practice on the Uzbek Commodity Exchange. Tenders are neither roulette nor a back-room deal but an algorithm: finding the right lots, reading the specification, preparing a flawless bid, calculating margin, hedging currency risk and avoiding corruption traps.\n\nFor entrepreneurs, sales managers and executives. 464 pages. IJOD NASHR, 2025."
+          "description": "Kamol Niyazov. How to get into “closed tenders” — and win them.\n\nA field guide built on the author’s 12 years of procurement practice on the Uzbek Commodity Exchange. Tenders are neither roulette nor a back-room deal but an algorithm: finding the right lots, reading the specification, preparing a flawless bid, calculating margin, hedging currency risk and avoiding corruption traps.\n\nFor entrepreneurs, sales managers and executives. Hardcover, A5, 464 pages. IJOD NASHR, 2025."
         }
       },
-      "images": ["tenders-ru-cover.jpg", "tenders-uz-cover.jpg"],
+      "images": [
+        "tenders-ru-cover.jpg",
+        "tenders-uz-cover.jpg"
+      ],
       "variants": [
-        { "format": "print",   "language": "ru", "price": 150000 },
-        { "format": "print",   "language": "uz", "price": 150000, "image": "tenders-uz-cover.jpg" },
-        { "format": "digital", "language": "ru", "price": 80000, "pdf": "tenders-ru.pdf" },
-        { "format": "digital", "language": "uz", "price": 80000, "pdf": "tenders-uz.pdf", "image": "tenders-uz-cover.jpg" }
+        {
+          "format": "print",
+          "language": "ru",
+          "price": 439000
+        },
+        {
+          "format": "print",
+          "language": "uz",
+          "price": 439000,
+          "image": "tenders-uz-cover.jpg"
+        },
+        {
+          "format": "digital",
+          "language": "ru",
+          "price": 80000,
+          "pdf": "tenders-ru.pdf"
+        },
+        {
+          "format": "digital",
+          "language": "uz",
+          "price": 80000,
+          "pdf": "tenders-uz.pdf",
+          "image": "tenders-uz-cover.jpg"
+        }
       ]
     },
     {
@@ -53,16 +99,45 @@
       "title": "Поло ANTICORRUPTION",
       "description": "Белое поло с логотипами АУГЗ и партнёров на груди и рукавах и надписью ANTICORRUPTION на спине.",
       "translations": {
-        "uz": { "title": "ANTICORRUPTION polosi", "description": "Ko'kragi va yenglarida DXIU hamda hamkorlar logotiplari, orqasida ANTICORRUPTION yozuvi bo'lgan oq polo." },
-        "en": { "title": "ANTICORRUPTION Polo", "description": "White polo shirt with AUGZ and partner logos on the chest and sleeves and ANTICORRUPTION on the back." }
+        "uz": {
+          "title": "ANTICORRUPTION polosi",
+          "description": "Ko'kragi va yenglarida DXIU hamda hamkorlar logotiplari, orqasida ANTICORRUPTION yozuvi bo'lgan oq polo."
+        },
+        "en": {
+          "title": "ANTICORRUPTION Polo",
+          "description": "White polo shirt with AUGZ and partner logos on the chest and sleeves and ANTICORRUPTION on the back."
+        }
       },
-      "images": ["polo.png#left", "polo.png#right"],
+      "images": [
+        "polo.png#left",
+        "polo.png#right"
+      ],
       "variants": [
-        { "format": "size", "label": "S", "price": 180000 },
-        { "format": "size", "label": "M", "price": 180000 },
-        { "format": "size", "label": "L", "price": 180000 },
-        { "format": "size", "label": "XL", "price": 180000 },
-        { "format": "size", "label": "XXL", "price": 180000 }
+        {
+          "format": "size",
+          "label": "S",
+          "price": 180000
+        },
+        {
+          "format": "size",
+          "label": "M",
+          "price": 180000
+        },
+        {
+          "format": "size",
+          "label": "L",
+          "price": 180000
+        },
+        {
+          "format": "size",
+          "label": "XL",
+          "price": 180000
+        },
+        {
+          "format": "size",
+          "label": "XXL",
+          "price": 180000
+        }
       ]
     },
     {
@@ -71,16 +146,45 @@
       "title": "Свитшот ANTICORRUPTION",
       "description": "Белый свитшот с логотипами АУГЗ и партнёров на груди и рукавах и надписью ANTICORRUPTION на спине.",
       "translations": {
-        "uz": { "title": "ANTICORRUPTION svitshoti", "description": "Ko'kragi va yenglarida DXIU hamda hamkorlar logotiplari, orqasida ANTICORRUPTION yozuvi bo'lgan oq svitshot." },
-        "en": { "title": "ANTICORRUPTION Sweatshirt", "description": "White sweatshirt with AUGZ and partner logos on the chest and sleeves and ANTICORRUPTION on the back." }
+        "uz": {
+          "title": "ANTICORRUPTION svitshoti",
+          "description": "Ko'kragi va yenglarida DXIU hamda hamkorlar logotiplari, orqasida ANTICORRUPTION yozuvi bo'lgan oq svitshot."
+        },
+        "en": {
+          "title": "ANTICORRUPTION Sweatshirt",
+          "description": "White sweatshirt with AUGZ and partner logos on the chest and sleeves and ANTICORRUPTION on the back."
+        }
       },
-      "images": ["sweatshirt.png#left", "sweatshirt.png#right"],
+      "images": [
+        "sweatshirt.png#left",
+        "sweatshirt.png#right"
+      ],
       "variants": [
-        { "format": "size", "label": "S", "price": 250000 },
-        { "format": "size", "label": "M", "price": 250000 },
-        { "format": "size", "label": "L", "price": 250000 },
-        { "format": "size", "label": "XL", "price": 250000 },
-        { "format": "size", "label": "XXL", "price": 250000 }
+        {
+          "format": "size",
+          "label": "S",
+          "price": 250000
+        },
+        {
+          "format": "size",
+          "label": "M",
+          "price": 250000
+        },
+        {
+          "format": "size",
+          "label": "L",
+          "price": 250000
+        },
+        {
+          "format": "size",
+          "label": "XL",
+          "price": 250000
+        },
+        {
+          "format": "size",
+          "label": "XXL",
+          "price": 250000
+        }
       ]
     },
     {
@@ -89,13 +193,40 @@
       "title": "Кружка с логотипом",
       "description": "Белая керамическая кружка с логотипом ассоциации, QR-кодами на сайт и Telegram. Два варианта: АУГЗ (на русском) или DXIU (на узбекском).",
       "translations": {
-        "uz": { "title": "Logotipli krujka", "description": "Uyushma logotipi, sayt va Telegramga QR-kodlar tushirilgan oq keramik krujka. Ikki variant: DXIU (o'zbekcha) yoki AUGZ (ruscha)." },
-        "en": { "title": "Logo Mug", "description": "White ceramic mug with the association logo and QR codes to the website and Telegram. Two designs: AUGZ (Russian) or DXIU (Uzbek)." }
+        "uz": {
+          "title": "Logotipli krujka",
+          "description": "Uyushma logotipi, sayt va Telegramga QR-kodlar tushirilgan oq keramik krujka. Ikki variant: DXIU (o'zbekcha) yoki AUGZ (ruscha)."
+        },
+        "en": {
+          "title": "Logo Mug",
+          "description": "White ceramic mug with the association logo and QR codes to the website and Telegram. Two designs: AUGZ (Russian) or DXIU (Uzbek)."
+        }
       },
-      "images": ["mug-augz.png", "mug-dxiu.png"],
+      "images": [
+        "mug-augz.png",
+        "mug-dxiu.png"
+      ],
       "variants": [
-        { "format": "design", "label": "АУГЗ", "label_translations": { "uz": "AUGZ", "en": "AUGZ" }, "price": 70000, "image": "mug-augz.png" },
-        { "format": "design", "label": "DXIU", "label_translations": { "uz": "DXIU", "en": "DXIU" }, "price": 70000, "image": "mug-dxiu.png" }
+        {
+          "format": "design",
+          "label": "АУГЗ",
+          "label_translations": {
+            "uz": "AUGZ",
+            "en": "AUGZ"
+          },
+          "price": 70000,
+          "image": "mug-augz.png"
+        },
+        {
+          "format": "design",
+          "label": "DXIU",
+          "label_translations": {
+            "uz": "DXIU",
+            "en": "DXIU"
+          },
+          "price": 70000,
+          "image": "mug-dxiu.png"
+        }
       ]
     }
   ]

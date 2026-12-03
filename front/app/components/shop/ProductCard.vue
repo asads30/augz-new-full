@@ -26,7 +26,10 @@
       </div>
       <div class="mt-auto pt-3">
         <p class="mb-2 text-lg md:text-xl font-black tracking-tight text-gray-900 tabular-nums">{{ money(sel.variant.value.price) }}</p>
-        <ShopAddButton :product="product" :variant="sel.variant.value" />
+        <div class="flex flex-col gap-2 xl:flex-row xl:items-center">
+          <ShopQtyStepper v-if="sel.variant.value.format !== 'digital' && sel.variant.value.in_stock" v-model="qty" class="w-full justify-between xl:w-auto xl:shrink-0" />
+          <ShopAddButton :product="product" :variant="sel.variant.value" :qty="qty" class="min-w-0" />
+        </div>
       </div>
     </div>
   </article>
@@ -40,5 +43,6 @@ defineEmits<{ open: [] }>()
 const { t, locale } = useI18n()
 const money = useShopMoney()
 const sel = useVariantSelection(props.product)
+const qty = ref(1)
 const title = computed(() => props.product.title[locale.value as 'ru'] || props.product.title.ru)
 </script>

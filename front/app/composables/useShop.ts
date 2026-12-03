@@ -36,6 +36,8 @@ export interface ShopSettings {
 export interface CartLine { variantId: number; productId: number; qty: number }
 
 const CART_KEY = 'dxu_shop_cart_v1'
+/** Максимум штук одной позиции (опт и корпоративные заказы). */
+export const SHOP_MAX_QTY = 100
 
 export function useShopApi() {
   const config = useRuntimeConfig()
@@ -84,12 +86,13 @@ export function useShopCart() {
     watch(lines, v => localStorage.setItem(CART_KEY, JSON.stringify(v)), { deep: true })
   }
 
-  function add(p: ShopProduct, v: ShopVariant) {
+  function add(p: ShopProduct, v: ShopVariant, qty = 1) {
+    const n = v.format === 'digital' ? 1 : Math.max(1, Math.min(SHOP_MAX_QTY, qty))
     const ex = lines.value.find(l => l.variantId === v.id)
     if (ex) {
-      if (v.format !== 'digital') ex.qty = Math.min(20, ex.qty + 1)
+      if (v.format !== 'digital') ex.qty = Math.min(SHOP_MAX_QTY, ex.qty + n)
     } else {
-      lines.value.push({ variantId: v.id, productId: p.id, qty: 1 })
+      lines.value.push({ variantId: v.id, productId: p.id, qty: n })
     }
     bump.value++
   }
@@ -97,7 +100,7 @@ export function useShopCart() {
     if (qty <= 0) lines.value = lines.value.filter(l => l.variantId !== variantId)
     else {
       const l = lines.value.find(x => x.variantId === variantId)
-      if (l) l.qty = Math.min(20, qty)
+      if (l) l.qty = Math.min(SHOP_MAX_QTY, qty)
     }
   }
   function clear() {

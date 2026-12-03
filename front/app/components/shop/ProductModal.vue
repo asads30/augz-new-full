@@ -30,7 +30,11 @@
         <p v-if="sel.variant.value.format === 'digital'" class="mt-3 text-xs leading-snug text-gray-400">{{ t('shop.pdf_note') }}</p>
         <div class="mt-auto pt-6">
           <p class="mb-3 text-3xl font-black tracking-tight text-gray-900 tabular-nums">{{ money(sel.variant.value.price) }}</p>
-          <ShopAddButton :product="product" :variant="sel.variant.value" big />
+          <div class="flex items-center gap-2">
+            <ShopQtyStepper v-if="sel.variant.value.format !== 'digital' && sel.variant.value.in_stock" v-model="qty" big class="shrink-0" />
+            <ShopAddButton :product="product" :variant="sel.variant.value" :qty="qty" big class="min-w-0" />
+          </div>
+          <p v-if="qty > 1 && sel.variant.value.format !== 'digital'" class="mt-2 text-sm text-gray-500 tabular-nums">{{ qty }} × {{ money(sel.variant.value.price) }} = <b class="text-gray-900">{{ money(sel.variant.value.price * qty) }}</b></p>
         </div>
       </div>
     </div>
@@ -46,6 +50,7 @@ const { t, locale } = useI18n()
 const money = useShopMoney()
 const sel = useVariantSelection(props.product)
 const picked = ref<string | null>(null)
+const qty = ref(1)
 const title = computed(() => props.product.title[locale.value as 'ru'] || props.product.title.ru)
 const description = computed(() => props.product.description[locale.value as 'ru'] || props.product.description.ru)
 const gallery = computed(() => props.product.images.slice(0, 4))

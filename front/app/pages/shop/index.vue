@@ -1,36 +1,16 @@
 <template>
   <div>
-    <!-- Hero — в стиле разделов сайта -->
-    <section class="relative overflow-hidden bg-gray-950 min-h-[300px] md:min-h-[380px] flex items-end">
-      <div class="absolute inset-0 bg-linear-to-br from-gray-950/95 via-gray-950/80 to-gray-900/70" />
-      <div class="relative container mx-auto px-4 pb-10 md:pb-14 pt-20 md:pt-24 w-full">
-        <nav class="flex items-center gap-2 text-xs text-white/50 mb-5">
-          <NuxtLink :to="localePath('/')" class="hover:text-white transition-colors">{{ t('nav.home') }}</NuxtLink>
-          <span>/</span>
-          <span class="text-white/80">{{ t('shop.nav') }}</span>
-        </nav>
-        <span class="text-[10px] font-bold uppercase tracking-widest text-(--theme-color) mb-3 block">{{ t('shop.badge') }}</span>
-        <h1 class="text-3xl sm:text-5xl md:text-6xl font-black uppercase leading-[1.05] tracking-tight">
-          <span class="text-white block">{{ t('shop.heading_1') }}</span>
-          <span class="text-(--theme-color) block mt-1">{{ t('shop.heading_2') }}</span>
-        </h1>
-        <p class="mt-4 text-xs md:text-sm leading-relaxed text-white/50 max-w-xl">{{ t('shop.subtitle') }}</p>
-        <ul class="mt-7 flex flex-wrap gap-2">
-          <li v-for="(f, i) in facts" :key="i" class="inline-flex items-center gap-2 rounded-full border border-white/10 bg-white/5 px-3.5 py-1.5 text-xs font-semibold text-white/80">
-            <Icon :name="f.icon" class="w-4 h-4 text-(--theme-color)" /> {{ f.text }}
-          </li>
-        </ul>
-      </div>
-      <div class="absolute right-10 bottom-10 opacity-10 hidden lg:block">
-        <img src="~/assets/img/Logo.svg" alt="" class="h-20 brightness-0 invert" />
-      </div>
-    </section>
-
     <!-- Каталог -->
-    <section id="catalog" class="section bg-gray-50">
+    <!-- Каталог сразу под меню, без большой шапки -->
+    <section id="catalog" class="bg-gray-50 pt-6 pb-16 md:pt-8 md:pb-24">
       <div class="container mx-auto px-4">
-        <div class="mb-6 md:mb-8 flex items-end justify-between gap-4">
-          <h2 class="text-3xl md:text-4xl font-black uppercase tracking-tight">{{ t('shop.catalog') }}</h2>
+        <nav class="flex items-center gap-2 text-xs text-gray-400 mb-3">
+          <NuxtLink :to="localePath('/')" class="hover:text-gray-900 transition-colors">{{ t('nav.home') }}</NuxtLink>
+          <span>/</span>
+          <span class="text-gray-600">{{ t('shop.nav') }}</span>
+        </nav>
+        <div class="mb-5 md:mb-7 flex items-end justify-between gap-4">
+          <h1 class="text-3xl md:text-4xl font-black uppercase tracking-tight">{{ t('shop.nav') }}</h1>
           <span class="pb-1 text-sm text-gray-400 tabular-nums">{{ t('shop.items_count', { n: products.length }) }}</span>
         </div>
         <div v-if="pending" class="py-20 flex justify-center">
@@ -81,11 +61,6 @@ const lines = computed(() => cart.resolve(products.value))
 const count = computed(() => lines.value.reduce((s, l) => s + l.qty, 0))
 const total = computed(() => lines.value.reduce((s, l) => s + l.qty * l.variant.price, 0))
 
-const facts = computed(() => [
-  { icon: 'heroicons:qr-code', text: t('shop.f1') },
-  { icon: 'heroicons:document-arrow-down', text: t('shop.f2') },
-  { icon: 'heroicons:truck', text: t('shop.f3') },
-])
 
 // окно товара открывается по ссылке /shop#slug
 const active = ref<ShopProduct | null>(null)

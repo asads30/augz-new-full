@@ -71,7 +71,7 @@ class ShopController extends Controller
         $d = $this->validate($r, [
             'lines'              => ['required', 'array', 'min:1', 'max:30'],
             'lines.*.variant_id' => ['required', 'integer'],
-            'lines.*.qty'        => ['required', 'integer', 'min:1', 'max:20'],
+            'lines.*.qty'        => ['required', 'integer', 'min:1', 'max:100'],
             'phone'              => ['required', 'string'],
             'locale'             => ['nullable', 'in:ru,uz,en'],
             'consent'            => ['accepted'],

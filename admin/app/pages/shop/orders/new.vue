@@ -24,7 +24,7 @@
               <span class="flex-1">{{ p.title }} <span class="text-gray-400">· {{ variantName(v) }}</span>
                 <span v-if="!v.in_stock || (v.format === 'digital' && !v.has_pdf)" class="ml-2 text-xs text-red-500">нет в наличии</span></span>
               <span class="w-28 text-right tabular-nums">{{ shopSum(v.price) }}</span>
-              <UInput v-model.number="qty[v.id]" type="number" :min="0" :max="v.format === 'digital' ? 1 : 20" class="w-20" :disabled="!v.in_stock || (v.format === 'digital' && !v.has_pdf)" />
+              <UInput v-model.number="qty[v.id]" type="number" :min="0" :max="v.format === 'digital' ? 1 : 100" class="w-20" :disabled="!v.in_stock || (v.format === 'digital' && !v.has_pdf)" />
             </li>
           </template>
         </ul>
