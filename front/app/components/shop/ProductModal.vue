@@ -28,11 +28,16 @@
           <ShopVariantPicker :product="product" :sel="sel" big />
         </div>
         <p v-if="sel.variant.value.format === 'digital'" class="mt-3 text-xs leading-snug text-gray-400">{{ t('shop.pdf_note') }}</p>
+        <!-- акции: опт и PDF к печатной -->
+        <div v-if="promo && (tierHint || pdfHint)" class="mt-4 grid gap-1.5">
+          <p v-if="tierHint" class="inline-flex items-center gap-2 text-xs font-semibold text-green-700"><Icon name="heroicons:tag" class="w-4 h-4" /> {{ tierHint }}</p>
+          <p v-if="pdfHint" class="inline-flex items-center gap-2 text-xs font-semibold text-green-700"><Icon name="heroicons:document-arrow-down" class="w-4 h-4" /> {{ pdfHint }}</p>
+        </div>
         <div class="mt-auto pt-6">
           <p class="mb-3 text-3xl font-black tracking-tight text-gray-900 tabular-nums">{{ money(sel.variant.value.price) }}</p>
           <div class="flex items-center gap-2">
             <ShopQtyStepper v-if="sel.variant.value.format !== 'digital' && sel.variant.value.in_stock" v-model="qty" big class="shrink-0" />
-            <ShopAddButton :product="product" :variant="sel.variant.value" :qty="qty" big class="min-w-0" />
+            <ShopAddButton :product="product" :variant="sel.variant.value" :qty="qty" big class="min-w-0" @checkout="$emit('close')" />
           </div>
           <p v-if="qty > 1 && sel.variant.value.format !== 'digital'" class="mt-2 text-sm text-gray-500 tabular-nums">{{ qty }} × {{ money(sel.variant.value.price) }} = <b class="text-gray-900">{{ money(sel.variant.value.price * qty) }}</b></p>
         </div>
@@ -42,7 +47,7 @@
 </template>
 
 <script setup lang="ts">
-import type { ShopProduct } from '~/composables/useShop'
+import type { ShopProduct, ShopSettings } from '~/composables/useShop'
 
 const props = defineProps<{ product: ShopProduct }>()
 const emit = defineEmits<{ close: [] }>()
@@ -50,7 +55,18 @@ const { t, locale } = useI18n()
 const money = useShopMoney()
 const sel = useVariantSelection(props.product)
 const picked = ref<string | null>(null)
-const qty = ref(1)
+const { qty } = useCardQty(sel.variant)
+const shopPromo = useShopPromo()
+const promo = computed(() => shopPromo.value)
+const tierHint = computed(() => {
+  const tiers = [...(promo.value?.wholesale_tiers ?? [])].sort((a, b) => a.min - b.min)
+  if (sel.variant.value.format === 'digital' || !tiers.length) return ''
+  return tiers.map(x => t('shop.wholesale_hint', { min: x.min, p: x.percent })).join(' · ')
+})
+const pdfHint = computed(() => {
+  const p = promo.value?.pdf_with_print_percent ?? 0
+  return props.product.kind === 'book' && p > 0 && props.product.variants.some(v => v.format === 'digital') ? t('shop.pdf_hint', { p }) : ''
+})
 const title = computed(() => props.product.title[locale.value as 'ru'] || props.product.title.ru)
 const description = computed(() => props.product.description[locale.value as 'ru'] || props.product.description.ru)
 const gallery = computed(() => props.product.images.slice(0, 4))

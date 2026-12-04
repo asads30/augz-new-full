@@ -116,10 +116,15 @@
                 <span class="min-w-0">
                   <span class="block font-semibold leading-snug">{{ i.title }}</span>
                   <span class="text-xs text-gray-400">{{ i.variant }}<template v-if="i.qty > 1"> × {{ i.qty }}</template></span>
+                  <span v-if="i.discount_note" class="block text-[11px] font-semibold text-green-700">{{ i.discount_note }}</span>
                 </span>
-                <span class="shrink-0 font-semibold tabular-nums">{{ money(i.price * i.qty) }}</span>
+                <span class="shrink-0 text-right tabular-nums">
+                  <span v-if="i.price_original" class="block text-[11px] text-gray-400 line-through">{{ money(i.price_original * i.qty) }}</span>
+                  <span class="font-semibold">{{ money(i.price * i.qty) }}</span>
+                </span>
               </li>
             </ul>
+            <p v-if="o.savings > 0" class="mt-3 flex justify-between text-sm font-semibold text-green-700"><span>{{ t('shop.savings') }}</span><span class="tabular-nums">−{{ money(o.savings) }}</span></p>
             <div class="mt-4 flex items-baseline justify-between border-t border-gray-100 pt-3">
               <span class="text-sm">{{ t('shop.total') }}</span>
               <span class="text-2xl font-black tracking-tight tabular-nums">{{ money(o.total) }}</span>
@@ -154,7 +159,8 @@ interface OrderView {
   has_physical: boolean
   has_digital: boolean
   delivery_data_received: boolean
-  items: { title: string; variant: string; price: number; qty: number; is_digital: boolean }[]
+  items: { title: string; variant: string; price: number; price_original: number | null; discount_note: string | null; qty: number; is_digital: boolean }[]
+  savings: number
   pay: { click: string; payme: string } | null
   bot_link: string | null
   downloads: { title: string; url: string; expires_at: string; left: number }[]

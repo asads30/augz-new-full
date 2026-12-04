@@ -23,7 +23,39 @@ export interface ShopProduct {
   variants: ShopVariant[]
 }
 
+export interface ShopBundle {
+  id: string
+  percent: number
+  title: L10n
+  description: L10n
+  items: { slug: string; format?: string }[]
+}
+
+export interface ShopPromo {
+  pdf_with_print_percent: number
+  wholesale_tiers: { min: number; percent: number }[]
+  bundles: ShopBundle[]
+}
+
+export interface QuoteItem {
+  variant_id: number
+  product_id: number
+  title: string
+  variant_label: string
+  is_digital: boolean
+  price: number
+  price_original: number | null
+  discount_note: string | null
+  qty: number
+}
+
+export interface Quote { items: QuoteItem[]; subtotal: number; total: number; savings: number; offers: string[] }
+
+/** Цена со скидкой, округлённая до 100 сум — как на сервере (Pricing::discounted). */
+export const discounted = (price: number, percent: number) => (percent > 0 ? Math.round((price * (100 - percent)) / 100 / 100) * 100 : price)
+
 export interface ShopSettings {
+  promo?: ShopPromo
   phones: string[]
   telegram: string
   delivery_text: L10n
@@ -76,6 +108,8 @@ export function useShopCart() {
   const lines = useState<CartLine[]>('shop-cart', () => [])
   const open = useState<boolean>('shop-cart-open', () => false)
   const bump = useState<number>('shop-cart-bump', () => 0)
+  // шаг окна корзины общий: «Оформить» с карточки открывает сразу шаг оплаты
+  const step = useState<'cart' | 'checkout'>('shop-cart-step', () => 'cart')
   const loaded = useState<boolean>('shop-cart-loaded', () => false)
 
   if (import.meta.client && !loaded.value) {
@@ -106,6 +140,11 @@ export function useShopCart() {
   function clear() {
     lines.value = []
   }
+  function openCheckout() {
+    step.value = 'checkout'
+    open.value = true
+  }
+  const lineOf = (variantId: number) => lines.value.find(l => l.variantId === variantId)
 
   /** Строки корзины с актуальными ценами и наличием из свежего каталога. */
   function resolve(products: ShopProduct[]) {
@@ -118,7 +157,7 @@ export function useShopCart() {
       .filter(Boolean) as (CartLine & { product: ShopProduct; variant: ShopVariant })[]
   }
 
-  return { lines, open, bump, add, setQty, clear, resolve }
+  return { lines, open, bump, step, add, setQty, clear, resolve, openCheckout, lineOf }
 }
 
 /** Маска +998 XX XXX-XX-XX */
@@ -181,3 +220,22 @@ export function gaItem(p: ShopProduct, v: ShopVariant, qty = 1): GaItem {
     quantity: qty,
   }
 }
+
+/**
+ * Количество в карточке: пока товара нет в корзине — локальное значение,
+ * после добавления переключатель меняет количество прямо в корзине.
+ */
+export function useCardQty(variant: Ref<ShopVariant> | ComputedRef<ShopVariant>) {
+  const cart = useShopCart()
+  const local = ref(1)
+  const inCart = computed(() => !!cart.lineOf(variant.value.id))
+  const qty = computed({
+    get: () => cart.lineOf(variant.value.id)?.qty ?? local.value,
+    set: (v: number) => (inCart.value ? cart.setQty(variant.value.id, v) : (local.value = v)),
+  })
+  watch(() => variant.value.id, () => (local.value = 1))
+  return { qty, inCart }
+}
+
+/** Настройки акций для корзины и окна товара (useNuxtData не подходит: на сайте включён purgeCachedData). */
+export const useShopPromo = () => useState<ShopPromo | null>('shop-promo', () => null)

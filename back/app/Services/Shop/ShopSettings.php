@@ -32,6 +32,33 @@ class ShopSettings
         'qr_ttl_minutes'             => 30,
         'missing_data_alert_minutes' => 30,
         'bot_texts'                  => [],
+
+        // --- Акции (считаются только на сервере; на единицу товара — лучшая из подходящих скидок) ---
+        // PDF той же книги, если в заказе есть её печатная версия
+        'pdf_with_print_percent' => 50,
+        // оптовые цены на одну позицию (одежда, кружки, печатные книги)
+        'wholesale_tiers' => [['min' => 10, 'percent' => 10], ['min' => 30, 'percent' => 15]],
+        // комплекты: товары по slug (format: print — только печатная книга); по 1 шт. каждого
+        'bundles' => [
+            [
+                'id' => 'tenderchi-start', 'percent' => 10, 'active' => true,
+                'title' => ['ru' => 'Набор тендерщика', 'uz' => "Tenderchi to'plami", 'en' => 'Tender Starter Kit'],
+                'description' => ['ru' => 'Книга «Вход без приглашения. Тендеры» и фирменная кружка', 'uz' => "«Tenderchi: tizim siri» kitobi va brend krujka", 'en' => 'The book “Entry Without Invitation. Tenders” and a branded mug'],
+                'items' => [['slug' => 'vhod-bez-priglasheniya-tendery', 'format' => 'print'], ['slug' => 'mug']],
+            ],
+            [
+                'id' => 'customer-duo', 'percent' => 10, 'active' => true,
+                'title' => ['ru' => 'Две книги о закупках', 'uz' => 'Xaridlar haqida ikki kitob', 'en' => 'Two Procurement Books'],
+                'description' => ['ru' => 'Методическое пособие для заказчиков + «Вход без приглашения. Тендеры»', 'uz' => "Buyurtmachilar uchun qo'llanma + «Tenderchi: tizim siri»", 'en' => 'The customers’ guide + “Entry Without Invitation. Tenders”'],
+                'items' => [['slug' => 'metodicheskoe-posobie-zakazchikov', 'format' => 'print'], ['slug' => 'vhod-bez-priglasheniya-tendery', 'format' => 'print']],
+            ],
+            [
+                'id' => 'full-pack', 'percent' => 15, 'active' => true,
+                'title' => ['ru' => 'Полный комплект АУГЗ', 'uz' => "DXIU to'liq to'plami", 'en' => 'Complete AUGZ Pack'],
+                'description' => ['ru' => 'Обе книги, поло ANTICORRUPTION и кружка', 'uz' => 'Ikkala kitob, ANTICORRUPTION polosi va krujka', 'en' => 'Both books, the ANTICORRUPTION polo and a mug'],
+                'items' => [['slug' => 'metodicheskoe-posobie-zakazchikov', 'format' => 'print'], ['slug' => 'vhod-bez-priglasheniya-tendery', 'format' => 'print'], ['slug' => 'polo-anticorruption'], ['slug' => 'mug']],
+            ],
+        ],
     ];
 
     public static function all(): array

@@ -10,6 +10,7 @@ use App\Models\Shop\Product;
 use App\Services\Shop\FileService;
 use App\Services\Shop\OrderService;
 use App\Services\Shop\PayUrls;
+use App\Services\Shop\Pricing;
 use App\Services\Shop\Phone;
 use App\Services\Shop\QrService;
 use App\Services\Shop\ShopBot;
@@ -51,6 +52,16 @@ class ShopController extends Controller
         ])->values()]);
     }
 
+    /** Расчёт корзины с акциями (комплекты, PDF к печатной, опт). */
+    public function quote(Request $r): JsonResponse
+    {
+        $d = $this->validate($r, [
+            'lines' => ['required', 'array', 'min:1', 'max:30'], 'lines.*.variant_id' => ['required', 'integer'],
+            'lines.*.qty' => ['required', 'integer', 'min:1', 'max:100'], 'locale' => ['nullable', 'in:ru,uz,en'],
+        ]);
+        return response()->json(Pricing::quote($d['lines'], $d['locale'] ?? 'ru'));
+    }
+
     public function settings(): JsonResponse
     {
         $s = ShopSettings::all();
@@ -63,6 +74,11 @@ class ShopController extends Controller
             'offer_text'      => $s['offer_text'],
             'is_working_time' => ShopSettings::isWorkingTime(),
             'bot_username'    => config('shop.telegram.username'),
+            'promo'           => [
+                'pdf_with_print_percent' => (int) $s['pdf_with_print_percent'],
+                'wholesale_tiers'        => $s['wholesale_tiers'],
+                'bundles'                => array_values(array_filter($s['bundles'], fn ($b) => $b['active'] ?? true)),
+            ],
         ]);
     }
 
@@ -112,7 +128,8 @@ class ShopController extends Controller
             'has_physical'           => $o->has_physical,
             'has_digital'            => $o->has_digital,
             'delivery_data_received' => (bool) $o->delivery_data_at,
-            'items'                  => $o->items->map(fn ($i) => ['title' => $i->title, 'variant' => $i->variant_label, 'price' => $i->price, 'qty' => $i->qty, 'is_digital' => $i->is_digital]),
+            'items'                  => $o->items->map(fn ($i) => ['title' => $i->title, 'variant' => $i->variant_label, 'price' => $i->price, 'price_original' => $i->price_original, 'discount_note' => $i->discount_note, 'qty' => $i->qty, 'is_digital' => $i->is_digital]),
+            'savings'                => (int) $o->items->sum(fn ($i) => (($i->price_original ?? $i->price) - $i->price) * $i->qty),
             'pay'                    => $o->status === 'unpaid' && ! $expired ? ['click' => PayUrls::click($o), 'payme' => PayUrls::payme($o)] : null,
             'bot_link'               => $bot ? "https://t.me/{$bot}?start={$o->token}" : null,
             'downloads'              => $downloads->map(fn ($l) => [

@@ -10,7 +10,7 @@ class OrderItem extends Model
     protected $table = 'shop_order_items';
     public $timestamps = false;
     protected $guarded = ['id'];
-    protected $casts = ['is_digital' => 'boolean'];
+    protected $casts = ['is_digital' => 'boolean', 'price_original' => 'integer'];
 
     public function variant(): BelongsTo
     {

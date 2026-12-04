@@ -27,6 +27,7 @@
             <div class="flex min-w-0 flex-1 flex-col">
               <p class="line-clamp-2 text-sm font-semibold leading-snug">{{ l.product.title[locale as 'ru'] || l.product.title.ru }}</p>
               <p class="mt-0.5 text-xs text-gray-400">{{ vLabel(l.variant, true) }}</p>
+              <p v-for="n in notesOf(l.variantId)" :key="n" class="mt-0.5 inline-flex items-center gap-1 text-[11px] font-semibold text-green-700"><Icon name="heroicons:tag" class="w-3 h-3" /> {{ n }}</p>
               <div class="mt-auto flex items-center justify-between pt-2">
                 <button v-if="l.variant.format === 'digital'" type="button" class="text-xs text-gray-400 hover:text-gray-900 hover:underline cursor-pointer" @click="cart.setQty(l.variantId, 0)">{{ t('shop.remove') }}</button>
                 <div v-else class="flex items-center rounded-full border border-gray-200">
@@ -34,12 +35,26 @@
                   <span class="w-6 text-center text-sm font-semibold tabular-nums">{{ l.qty }}</span>
                   <button type="button" class="grid w-8 h-8 place-items-center cursor-pointer" aria-label="+" @click="cart.setQty(l.variantId, l.qty + 1)"><Icon name="heroicons:plus" class="w-3.5 h-3.5" /></button>
                 </div>
-                <span class="text-sm font-bold tabular-nums">{{ money(l.variant.price * l.qty) }}</span>
+                <span class="text-right tabular-nums">
+                  <span v-if="lineTotal(l) < l.variant.price * l.qty" class="block text-[11px] text-gray-400 line-through">{{ money(l.variant.price * l.qty) }}</span>
+                  <span class="text-sm font-bold">{{ money(lineTotal(l)) }}</span>
+                </span>
               </div>
             </div>
           </li>
+          <li v-for="u in pdfUpsells" :key="'pdf' + u.variant.id" class="flex items-center gap-3 py-3">
+            <span class="grid w-10 h-10 shrink-0 place-items-center rounded-xl bg-green-50 text-green-700"><Icon name="heroicons:document-arrow-down" class="w-5 h-5" /></span>
+            <p class="min-w-0 flex-1 text-xs leading-snug text-gray-600">{{ t('shop.pdf_upsell', { title: u.product.title[locale as 'ru'] || u.product.title.ru, price: money(u.price), old: money(u.variant.price) }) }}</p>
+            <button type="button" class="shrink-0 rounded-full border border-green-600 px-3 py-1.5 text-xs font-semibold text-green-700 hover:bg-green-50 cursor-pointer" @click="cart.add(u.product, u.variant)">{{ t('shop.pdf_upsell_btn') }}</button>
+          </li>
         </ul>
         <footer class="border-t border-gray-100 px-5 pt-4 pb-[max(20px,env(safe-area-inset-bottom))]">
+          <div v-if="savings > 0" class="mb-1 flex items-baseline justify-between text-sm text-gray-500">
+            <span>{{ t('shop.subtotal') }}</span><span class="tabular-nums line-through">{{ money(subtotal) }}</span>
+          </div>
+          <div v-if="savings > 0" class="mb-2 flex items-baseline justify-between text-sm font-semibold text-green-700">
+            <span>{{ t('shop.savings') }}</span><span class="tabular-nums">−{{ money(savings) }}</span>
+          </div>
           <div class="flex items-baseline justify-between">
             <span class="text-sm text-gray-500">{{ t('shop.total') }}</span>
             <span class="text-2xl font-black tracking-tight tabular-nums">{{ money(total) }}</span>
@@ -55,7 +70,10 @@
         <div class="rounded-2xl bg-gray-50 p-4">
           <div v-for="l in lines" :key="l.variantId" class="flex justify-between gap-3 py-1 text-sm">
             <span class="min-w-0 truncate text-gray-600">{{ l.product.title[locale as 'ru'] || l.product.title.ru }}<template v-if="l.qty > 1"> × {{ l.qty }}</template></span>
-            <span class="shrink-0 font-semibold tabular-nums">{{ money(l.variant.price * l.qty) }}</span>
+            <span class="shrink-0 font-semibold tabular-nums">{{ money(lineTotal(l)) }}</span>
+          </div>
+          <div v-if="savings > 0" class="mt-1 flex justify-between text-sm font-semibold text-green-700">
+            <span>{{ t('shop.savings') }}</span><span class="tabular-nums">−{{ money(savings) }}</span>
           </div>
           <div class="mt-2 flex justify-between border-t border-gray-200 pt-2 font-black">
             <span>{{ t('shop.total') }}</span><span class="tabular-nums">{{ money(total) }}</span>
@@ -94,7 +112,7 @@
 </template>
 
 <script setup lang="ts">
-import type { ShopProduct } from '~/composables/useShop'
+import type { Quote, ShopProduct, ShopSettings, ShopVariant } from '~/composables/useShop'
 
 const props = defineProps<{ products: ShopProduct[]; deliveryText: string }>()
 const { t, locale } = useI18n()
@@ -105,7 +123,7 @@ const cart = useShopCart()
 const { open } = cart
 const { base } = useShopApi()
 
-const step = ref<'cart' | 'checkout'>('cart')
+const { step } = cart
 const phone = ref('+998 ')
 const consent = ref(false)
 const busy = ref(false)
@@ -113,12 +131,51 @@ const err = ref('')
 
 const lines = computed(() => cart.resolve(props.products))
 const count = computed(() => lines.value.reduce((s, l) => s + l.qty, 0))
-const total = computed(() => lines.value.reduce((s, l) => s + l.qty * l.variant.price, 0))
+const subtotal = computed(() => lines.value.reduce((s, l) => s + l.qty * l.variant.price, 0))
+
+// цены с акциями считает сервер (комплекты, PDF к печатной, опт)
+const quote = useState<Quote | null>('shop-quote', () => null)
+let quoteTimer: ReturnType<typeof setTimeout> | undefined
+watch(() => lines.value.map(l => `${l.variantId}:${l.qty}`).join(','), (key) => {
+  clearTimeout(quoteTimer)
+  if (!key) return (quote.value = null)
+  quoteTimer = setTimeout(async () => {
+    quote.value = await $fetch<Quote>(`${base}/quote`, {
+      method: 'POST', headers: { Accept: 'application/json' },
+      body: { lines: lines.value.map(l => ({ variant_id: l.variantId, qty: l.qty })), locale: locale.value },
+    }).catch(() => null)
+  }, 200)
+}, { immediate: true })
+
+const total = computed(() => quote.value?.total ?? subtotal.value)
+const savings = computed(() => Math.max(0, subtotal.value - total.value))
+const lineTotal = (l: { variantId: number; qty: number; variant: { price: number } }) => {
+  const rows = quote.value?.items.filter(i => i.variant_id === l.variantId)
+  return rows?.length ? rows.reduce((s, i) => s + i.price * i.qty, 0) : l.variant.price * l.qty
+}
+const notesOf = (variantId: number) => [...new Set((quote.value?.items ?? []).filter(i => i.variant_id === variantId && i.discount_note).map(i => i.discount_note!))]
+
+// «Добавьте PDF этой книги за полцены», если в корзине печатная без PDF
+const shopPromo = useShopPromo()
+const pdfUpsells = computed(() => {
+  const p = shopPromo.value?.pdf_with_print_percent ?? 0
+  if (!p) return []
+  const out: { product: ShopProduct; variant: ShopVariant; price: number }[] = []
+  for (const l of lines.value) {
+    if (l.variant.format !== 'print') continue
+    const pdf = l.product.variants.find(v => v.format === 'digital' && v.language === l.variant.language && v.in_stock)
+    if (!pdf || cart.lineOf(pdf.id) || l.product.variants.some(v => v.format === 'digital' && cart.lineOf(v.id))) continue
+    if (!out.some(o => o.variant.id === pdf.id)) out.push({ product: l.product, variant: pdf, price: discounted(pdf.price, p) })
+  }
+  return out
+})
 const hasPhysical = computed(() => lines.value.some(l => l.variant.format !== 'digital'))
 const items = () => lines.value.map(l => gaItem(l.product, l.variant, l.qty))
 
 watch(open, (v) => {
   if (import.meta.client) document.body.style.overflow = v ? 'hidden' : ''
+  // открыли сразу на шаге оплаты (кнопка «Оформить» в карточке)
+  if (v && step.value === 'checkout') ecom('begin_checkout', items())
   if (!v) {
     step.value = 'cart'
     err.value = ''

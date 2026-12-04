@@ -16,7 +16,17 @@
         <div v-if="pending" class="py-20 flex justify-center">
           <Icon name="heroicons:arrow-path" class="w-5 h-5 animate-spin text-gray-300" />
         </div>
-        <div v-else class="grid grid-cols-2 gap-3 md:gap-5 lg:grid-cols-3 xl:grid-cols-4">
+        <!-- Комплекты со скидкой -->
+        <div v-if="!pending && bundles.length" class="mb-10">
+          <div class="mb-4 flex flex-wrap items-end justify-between gap-2">
+            <h2 class="text-xl md:text-2xl font-black uppercase tracking-tight">{{ t('shop.bundles_title') }}</h2>
+            <p class="text-xs text-gray-500">{{ t('shop.bundles_sub') }}</p>
+          </div>
+          <div class="grid gap-3 md:gap-5 md:grid-cols-2 xl:grid-cols-3">
+            <ShopBundleCard v-for="b in bundles" :key="b.id" :bundle="b" :products="products" />
+          </div>
+        </div>
+        <div v-if="!pending" class="grid grid-cols-2 gap-3 md:gap-5 lg:grid-cols-3 xl:grid-cols-4">
           <ShopProductCard v-for="(p, i) in products" :key="p.id" :product="p" :index="i" @open="openProduct(p)" />
         </div>
       </div>
@@ -43,7 +53,7 @@
 </template>
 
 <script setup lang="ts">
-import type { ShopProduct, ShopSettings } from '~/composables/useShop'
+import type { Quote, ShopProduct, ShopSettings } from '~/composables/useShop'
 
 const { t, locale } = useI18n()
 const localePath = useLocalePath()
@@ -56,10 +66,17 @@ const cart = useShopCart()
 const { data: productsData, pending } = await useAsyncData('shop-products', () => $fetch<{ data: ShopProduct[] }>(`${base}/products`))
 const { data: settings } = await useAsyncData('shop-settings', () => $fetch<ShopSettings>(`${base}/settings`))
 const products = computed(() => productsData.value?.data ?? [])
+// акции — в общее состояние для корзины и окна товара
+const shopPromo = useShopPromo()
+watch(settings, v => (shopPromo.value = v?.promo ?? null), { immediate: true })
+// комплекты, у которых все товары есть в каталоге
+const bundles = computed(() => (settings.value?.promo?.bundles ?? []).filter(b => b.items.every(it => products.value.some(p => p.slug === it.slug))))
 
 const lines = computed(() => cart.resolve(products.value))
 const count = computed(() => lines.value.reduce((s, l) => s + l.qty, 0))
-const total = computed(() => lines.value.reduce((s, l) => s + l.qty * l.variant.price, 0))
+// сумма с акциями — общий расчёт из корзины
+const shopQuote = useState<Quote | null>('shop-quote', () => null)
+const total = computed(() => shopQuote.value?.total ?? lines.value.reduce((s, l) => s + l.qty * l.variant.price, 0))
 
 
 // окно товара открывается по ссылке /shop#slug

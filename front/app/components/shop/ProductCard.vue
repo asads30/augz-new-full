@@ -43,6 +43,6 @@ defineEmits<{ open: [] }>()
 const { t, locale } = useI18n()
 const money = useShopMoney()
 const sel = useVariantSelection(props.product)
-const qty = ref(1)
+const { qty } = useCardQty(sel.variant)
 const title = computed(() => props.product.title[locale.value as 'ru'] || props.product.title.ru)
 </script>

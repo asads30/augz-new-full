@@ -2,6 +2,18 @@
 // В vue-i18n символы { } @ $ | — служебные; литералы экранируем через {'@'}.
 
 const ru = {
+  bundles_title: 'Комплекты со скидкой',
+  bundles_sub: 'Вместе выгоднее — скидка применится в корзине автоматически',
+  bundle_add: 'Взять комплект',
+  bundle_save: 'экономия {sum}',
+  bundle_in_cart: 'Комплект в корзине',
+  wholesale_hint: 'От {min} шт. — скидка {p}%',
+  pdf_hint: 'С печатной книгой PDF — со скидкой {p}%',
+  pdf_upsell: 'Добавьте PDF «{title}» за {price} вместо {old}',
+  pdf_upsell_btn: 'Добавить PDF',
+  subtotal: 'Без скидок',
+  savings: 'Скидка',
+  you_save: 'Вы экономите {sum}',
   seo_title: 'Магазин АУГЗ — книги и мерч по госзакупкам',
   seo_desc: 'Книги и методички по государственным закупкам в печатной и электронной версии, фирменный мерч АУГЗ. Оплата Click и Payme по QR-коду.',
   nav: 'Магазин',
@@ -93,6 +105,18 @@ const ru = {
 type Msgs = typeof ru
 
 const uz: Msgs = {
+  bundles_title: "Chegirmali to'plamlar",
+  bundles_sub: "Birga olish arzonroq — chegirma savatda avtomatik qo'llanadi",
+  bundle_add: "To'plamni olish",
+  bundle_save: 'tejash {sum}',
+  bundle_in_cart: "To'plam savatda",
+  wholesale_hint: '{min} donadan — {p}% chegirma',
+  pdf_hint: "Bosma kitob bilan PDF — {p}% chegirma",
+  pdf_upsell: "«{title}» PDF versiyasini {old} o'rniga {price} ga qo'shing",
+  pdf_upsell_btn: "PDF qo'shish",
+  subtotal: 'Chegirmasiz',
+  savings: 'Chegirma',
+  you_save: 'Siz {sum} tejaysiz',
   seo_title: "DXIU do'koni — davlat xaridlari bo'yicha kitoblar va merch",
   seo_desc: "Davlat xaridlari bo'yicha bosma va elektron kitoblar, qo'llanmalar hamda DXIU brend merchi. Click va Payme orqali QR-kod bilan to'lov.",
   nav: "Do'kon",
@@ -182,6 +206,18 @@ const uz: Msgs = {
 }
 
 const en: Msgs = {
+  bundles_title: 'Bundles with a discount',
+  bundles_sub: 'Better together — the discount is applied in the cart automatically',
+  bundle_add: 'Get the bundle',
+  bundle_save: 'save {sum}',
+  bundle_in_cart: 'Bundle in cart',
+  wholesale_hint: '{min}+ pcs — {p}% off',
+  pdf_hint: 'With the print edition, the PDF is {p}% off',
+  pdf_upsell: 'Add the “{title}” PDF for {price} instead of {old}',
+  pdf_upsell_btn: 'Add PDF',
+  subtotal: 'Before discounts',
+  savings: 'Discount',
+  you_save: 'You save {sum}',
   seo_title: 'AUGZ Shop — public procurement books and merch',
   seo_desc: 'Print and PDF books and guides on public procurement, plus AUGZ merch. Pay with Click or Payme by QR code.',
   nav: 'Shop',

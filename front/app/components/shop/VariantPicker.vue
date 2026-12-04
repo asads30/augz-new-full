@@ -2,7 +2,7 @@
   <div class="flex flex-col gap-2">
     <!-- Книги: формат + язык издания -->
     <template v-if="sel.isBook">
-      <div class="grid grid-cols-2 rounded-full bg-gray-100 p-0.5" :class="big ? 'text-sm' : 'text-xs'">
+      <div v-if="!lockFormat" class="grid grid-cols-2 rounded-full bg-gray-100 p-0.5" :class="big ? 'text-sm' : 'text-xs'">
         <button
           v-for="f in sel.formats.value"
           :key="f"
@@ -58,6 +58,8 @@ defineProps<{
   product: ShopProduct
   sel: ReturnType<typeof useVariantSelection>
   big?: boolean
+  /** формат зафиксирован (печатная книга в комплекте) — переключатель не показываем */
+  lockFormat?: boolean
 }>()
 const { t, locale } = useI18n()
 </script>

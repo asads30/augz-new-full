@@ -187,6 +187,7 @@ use App\Http\Controllers\Api\Admin\Shop\MiscController as ShopMiscController;
 Route::prefix('shop')->group(function () {
     Route::get('/products', [ShopController::class, 'products']);
     Route::get('/settings', [ShopController::class, 'settings']);
+    Route::post('/quote', [ShopController::class, 'quote'])->middleware('throttle:120,1');
     Route::post('/orders', [ShopController::class, 'store'])->middleware('throttle:20,1');
     Route::get('/orders/{token}', [ShopController::class, 'show']);
     Route::get('/orders/{token}/status', [ShopController::class, 'status']);

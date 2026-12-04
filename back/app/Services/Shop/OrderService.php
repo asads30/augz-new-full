@@ -5,7 +5,6 @@ namespace App\Services\Shop;
 use App\Models\Shop\DownloadLink;
 use App\Models\Shop\Order;
 use App\Models\Shop\OrderEvent;
-use App\Models\Shop\Variant;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Log;
 use Illuminate\Support\Str;
@@ -30,30 +29,10 @@ class OrderService
      */
     public static function create(array $lines, string $phone, string $locale, array $extra = []): Order
     {
-        $lines = array_values(array_filter($lines, fn ($l) => ($l['qty'] ?? 0) > 0));
-        if (! $lines) throw new ShopException('empty_cart');
-
-        $variants = Variant::with('product')->whereIn('id', array_column($lines, 'variant_id'))->get()->keyBy('id');
-        $items = [];
-        foreach ($lines as $l) {
-            $v = $variants[$l['variant_id']] ?? null;
-            if (! $v || ! $v->product->is_visible) throw new ShopException('variant_not_found');
-            if (! $v->available()) throw new ShopException('out_of_stock');
-            $digital = $v->isDigital();
-            $qty = $digital ? 1 : max(1, min(100, (int) $l['qty']));
-            $items[] = [
-                'variant_id'    => $v->id,
-                'title'         => $v->product->titleIn($locale),
-                'variant_label' => $v->labelIn($locale),
-                'is_digital'    => $digital,
-                'price'         => $v->price,
-                'qty'           => $qty,
-                'ikpu'          => $v->product->ikpu,
-                'package_code'  => $v->product->package_code,
-                'vat_percent'   => $v->product->vat_percent,
-            ];
-        }
-        $total = array_sum(array_map(fn ($i) => $i['price'] * $i['qty'], $items));
+        // цены и акции считает Pricing — та же логика, что показывает корзина
+        $quote = Pricing::quote($lines, $locale);
+        $items = array_map(fn ($i) => array_diff_key($i, ['product_id' => 1]), $quote['items']);
+        $total = $quote['total'];
         if ($total <= 0) throw new ShopException('bad_total');
 
         return DB::transaction(function () use ($items, $total, $phone, $locale, $extra) {

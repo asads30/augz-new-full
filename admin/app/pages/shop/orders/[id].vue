@@ -18,9 +18,13 @@
             <li v-for="i in o.items" :key="i.id" class="flex justify-between gap-3 py-2.5 text-sm">
               <span>
                 <b>{{ i.title }}</b> <span class="text-gray-400">· {{ i.variant_label }}</span> <b v-if="i.qty > 1">× {{ i.qty }}</b>
+                <UBadge v-if="i.discount_note" color="success" variant="soft" size="xs" class="ml-2">{{ i.discount_note }}</UBadge>
                 <UBadge v-if="!i.ikpu" color="warning" variant="soft" size="xs" class="ml-2">нет ИКПУ</UBadge>
               </span>
-              <span class="font-semibold tabular-nums">{{ shopSum(i.price * i.qty) }}</span>
+              <span class="text-right tabular-nums">
+                <span v-if="i.price_original" class="block text-xs text-gray-400 line-through">{{ shopSum(i.price_original * i.qty) }}</span>
+                <span class="font-semibold">{{ shopSum(i.price * i.qty) }}</span>
+              </span>
             </li>
           </ul>
           <div class="mt-2 flex justify-between border-t border-gray-100 dark:border-gray-800 pt-3 text-base font-bold">
