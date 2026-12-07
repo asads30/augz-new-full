@@ -244,7 +244,9 @@ const relatedArticles = computed(() =>
 // ── SEO ───────────────────────────────────────────────────────────────────
 
 const siteUrl = config.public.siteUrl as string
-const canonicalUrl = computed(() => `${siteUrl}/news/${articleId}`)
+// адрес материала с языковым префиксом (/uz/news/…), canonical ставит app.vue
+const localePathNews = useLocalePath()
+const canonicalUrl = computed(() => `${siteUrl}${localePathNews(`/news/${articleId}`)}`)
 
 useSeoMeta({
   // Basic
@@ -320,7 +322,6 @@ const breadcrumbLd = computed(() => JSON.stringify({
 }))
 
 useHead({
-  link: [{ rel: 'canonical', href: () => canonicalUrl.value }],
   script: [
     { type: 'application/ld+json', innerHTML: () => jsonLd.value },
     { type: 'application/ld+json', innerHTML: () => breadcrumbLd.value },

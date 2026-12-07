@@ -1,17 +1,17 @@
 <template>
   <div
     class="relative overflow-hidden bg-white min-h-[520px] md:min-h-100 flex items-center"
-    :style="hero?.image ? `background: url('${hero.image}') no-repeat center / cover` : ''"
+    :style="heroImage ? `background: url('${heroImage}') no-repeat center / cover` : ''"
   >
     <!-- Static /img/Hero.png as background on desktop -->
-    <div v-if="!hero?.image" class="absolute inset-0 pointer-events-none select-none">
+    <div v-if="!heroImage" class="absolute inset-0 pointer-events-none select-none">
       <img src="/img/Hero.png" alt="АУГЗ здание" class="w-full h-full object-cover object-right" />
     </div>
 
     <!-- Gradient overlay: full-width on mobile, left-side on desktop -->
     <div
       class="absolute inset-0 pointer-events-none"
-      :class="hero?.image
+      :class="heroImage
         ? 'bg-linear-to-r from-white via-white/80 to-transparent w-3/5'
         : 'bg-linear-to-r from-white via-white/90 md:via-white/80 to-transparent md:w-3/5'"
     />
@@ -48,6 +48,7 @@ const pageContent = usePageContent()
 const lt = useLocaleText()
 
 const hero = computed(() => pageContent.value?.hero)
+const heroImage = useVerifiedImage(() => hero.value?.image)
 
 function scrollTo(href: string) {
   document.querySelector(href)?.scrollIntoView({ behavior: 'smooth' })

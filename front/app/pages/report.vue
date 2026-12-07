@@ -997,19 +997,7 @@ const resolvedTrackResult = computed<{ stages: Stage[]; statusLabel: string; sta
   }
 })
 
-useSeoMeta({
-  title: 'Сообщить о нарушении в закупках — АУГЗ',
-  description: 'Подайте жалобу на нарушения в государственных закупках через официальную форму АУГЗ. Отслеживайте статус обращения онлайн.',
-  ogTitle: 'Сообщить о нарушении в закупках — АУГЗ',
-  ogDescription: 'Подайте жалобу на нарушения в государственных закупках через официальную форму АУГЗ.',
-  ogImage: '/og-default.jpg',
-  ogUrl: 'https://augz.uz/report',
-  ogType: 'website',
-  twitterCard: 'summary_large_image',
-  twitterTitle: 'Сообщить о нарушении — АУГЗ',
-  twitterDescription: 'Подайте жалобу на нарушения в государственных закупках через форму АУГЗ.',
-  robots: 'noindex, nofollow',
-})
+usePageSeo('report', { robots: 'noindex, nofollow' })
 </script>
 
 <style scoped>

@@ -225,7 +225,6 @@ useSeoMeta({
   description: () => t('appeals_page.seo_desc'),
   ogTitle: () => t('appeals_page.seo_title'),
   ogDescription: () => t('appeals_page.seo_desc'),
-  ogUrl: 'https://augz.uz/appeals-rules',
   ogType: 'website',
   robots: 'index, follow',
 })

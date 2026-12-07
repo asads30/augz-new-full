@@ -355,19 +355,8 @@ const localePath = useLocalePath()
 
 // SEO for the news listing page
 const siteUrl = config.public.siteUrl as string
-useSeoMeta({
-  title: 'Новости и аналитика — АУГЗ',
-  description: 'Актуальные новости, аналитика и события в сфере государственных закупок Узбекистана. Законодательство, расследования, официальные сообщения.',
-  ogType: 'website',
-  ogSiteName: 'АУГЗ',
-  ogTitle: 'Новости и аналитика — АУГЗ',
-  ogDescription: 'Актуальные новости, аналитика и события в сфере государственных закупок Узбекистана.',
-  ogImage: `${siteUrl}/og-default.jpeg`,
-  ogUrl: `${siteUrl}/news`,
-  twitterCard: 'summary_large_image',
-})
+usePageSeo('news')
 useHead({
-  link: [{ rel: 'canonical', href: `${siteUrl}/news` }],
 })
 
 // ── Static stats ──────────────────────────────────────────────────────────

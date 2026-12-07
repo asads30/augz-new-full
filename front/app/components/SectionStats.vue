@@ -1,30 +1,37 @@
 <template>
-  <section class="section bg-gray-50 mt-0 py-0">
+  <section ref="root" class="bg-gray-50 pb-16 md:pb-24" aria-labelledby="stats-heading">
     <div class="container mx-auto px-4">
-      <div class="bg-white rounded-3xl px-8 py-10 md:px-12 md:py-12">
-        <div class="grid grid-cols-1 lg:grid-cols-5 gap-10 lg:gap-6 items-center">
+      <div class="relative overflow-hidden rounded-3xl bg-gray-950 px-6 py-10 text-white md:px-12 md:py-14">
+        <!-- атмосфера: медное свечение и логотип-водяной знак -->
+        <div class="pointer-events-none absolute -left-24 -top-24 h-72 w-72 rounded-full bg-(--theme-color) opacity-20 blur-3xl" />
+        <img src="~/assets/img/Logo.svg" alt="" class="pointer-events-none absolute -bottom-8 -right-6 hidden h-64 opacity-[0.04] brightness-0 invert md:block" />
 
-          <div class="lg:col-span-1 flex flex-col gap-2">
-            <span class="text-sm font-bold text-(--theme-color) uppercase tracking-widest">{{ lt(stats?.label) }}</span>
-            <h2 class="text-3xl md:text-4xl font-black uppercase tracking-tight leading-none">{{ lt(stats?.heading) }}</h2>
+        <div class="relative flex flex-col gap-2 md:flex-row md:items-end md:justify-between">
+          <div>
+            <span class="text-xs font-bold uppercase tracking-widest text-(--theme-color)">{{ lt(stats?.label) }}</span>
+            <h2 id="stats-heading" class="mt-2 text-3xl font-black uppercase leading-none tracking-tight md:text-4xl">{{ lt(stats?.heading) }}</h2>
           </div>
-
-          <div class="lg:col-span-4 grid grid-cols-2 md:grid-cols-4 gap-6 md:gap-4">
-            <div
-              v-for="(item, i) in items"
-              :key="i"
-              class="relative flex flex-col items-center text-center gap-3 pt-4 overflow-hidden"
-            >
-              <div class="absolute top-0 right-2 w-16 h-16 rounded-full bg-gray-100 z-0" />
-              <div class="relative z-10 w-14 h-14 bg-white rounded-2xl shadow-md border border-gray-100 flex items-center justify-center shrink-0">
-                <Icon :name="item.icon" class="w-7 h-7 text-gray-800" />
-              </div>
-              <div class="text-3xl md:text-4xl font-black text-gray-900 leading-none">{{ lt(item.value) }}</div>
-              <div class="text-sm text-gray-500 leading-snug">{{ lt(item.label) }}</div>
-            </div>
-          </div>
-
         </div>
+
+        <dl class="relative mt-10 grid grid-cols-2 gap-y-10 md:mt-12 lg:grid-cols-4">
+          <div
+            v-for="(item, i) in parsed"
+            :key="i"
+            class="flex flex-col gap-3 px-2 md:px-6"
+            :class="[i % 2 ? 'border-l border-white/10' : '', i === 2 ? 'lg:border-l lg:border-white/10' : '']"
+          >
+            <dt class="order-3 text-sm leading-snug text-white/60">{{ item.label }}</dt>
+            <dd class="order-1">
+              <span class="grid h-11 w-11 place-items-center rounded-full ring-1 ring-white/15">
+                <Icon :name="item.icon" class="h-5 w-5 text-(--theme-color)" />
+              </span>
+            </dd>
+            <dd class="order-2 text-4xl font-black leading-none tracking-tight tabular-nums md:text-6xl">
+              <template v-if="Number.isFinite(item.number)">{{ item.prefix }}{{ format(display[i] ?? item.number) }}<span class="text-(--theme-color)">{{ item.suffix }}</span></template>
+              <template v-else>{{ item.raw }}</template>
+            </dd>
+          </div>
+        </dl>
       </div>
     </div>
   </section>
@@ -35,5 +42,36 @@ const pageContent = usePageContent()
 const lt = useLocaleText()
 
 const stats = computed(() => pageContent.value?.stats)
-const items = computed(() => stats.value?.items ?? [])
+
+// «3000+» → число 3000 + суффикс «+» (для анимированного счётчика)
+const parsed = computed(() => (stats.value?.items ?? []).map((item: any) => {
+  const raw = String(lt(item.value) ?? '')
+  const m = raw.match(/^([^\d]*)([\d\s.,]+)(.*)$/)
+  const number = m ? Number(m[2]!.replace(/[\s,]/g, '')) : NaN
+  return { icon: item.icon, label: lt(item.label), raw, number, prefix: m?.[1] ?? '', suffix: m ? m[3]! : '' }
+}))
+
+const display = ref<number[]>([])
+const format = (n: number) => (Number.isFinite(n) ? n.toLocaleString('ru-RU').replace(/ /g, ' ') : '')
+
+// счётчик запускается один раз, когда блок появляется на экране
+const root = ref<HTMLElement | null>(null)
+onMounted(() => {
+  if (!root.value || window.matchMedia('(prefers-reduced-motion: reduce)').matches) return
+  display.value = parsed.value.map(() => 0)
+  const io = new IntersectionObserver(([e]) => {
+    if (!e?.isIntersecting) return
+    io.disconnect()
+    const start = performance.now()
+    const dur = 1400
+    const tick = (now: number) => {
+      const k = Math.min(1, (now - start) / dur)
+      const ease = 1 - Math.pow(1 - k, 3)
+      display.value = parsed.value.map(p => (Number.isFinite(p.number) ? Math.round(p.number * ease) : 0))
+      if (k < 1) requestAnimationFrame(tick)
+    }
+    requestAnimationFrame(tick)
+  }, { threshold: 0.35 })
+  io.observe(root.value)
+})
 </script>

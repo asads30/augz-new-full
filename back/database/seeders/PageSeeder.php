@@ -60,7 +60,7 @@ class PageSeeder extends Seeder
     {
         return [
             'hero' => [
-                'image'   => $this->img('pages/Hero.png'),
+                'image'   => null, // фон по умолчанию — front/public/img/Hero.png
                 'title_1' => ['ru' => 'Мы создаём',            'uz' => 'Biz yaratamiz',    'en' => 'We create'],
                 'title_2' => ['ru' => 'прозрачные закупки',    'uz' => 'shaffof xaridlar', 'en' => 'transparent procurement'],
                 'title_3' => ['ru' => 'и честную конкуренцию', 'uz' => 'va adolatli raqobat', 'en' => 'and fair competition'],
@@ -142,7 +142,7 @@ class PageSeeder extends Seeder
     {
         return [
             'hero' => [
-                'image'    => $this->img('pages/hero.png'),
+                'image'    => null,
                 'heading'  => ['ru' => 'О НАС',            'uz' => 'BIZ HAQIMIZDA',    'en' => 'ABOUT US'],
                 'subtitle' => [
                     'ru' => 'Ассоциация участников государственных закупок Узбекистана объединяет профессионалов и компании, работающие в сфере государственных и корпоративных закупок.',

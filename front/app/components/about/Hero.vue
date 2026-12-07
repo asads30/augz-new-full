@@ -2,9 +2,9 @@
   <!-- ─── HERO ─── -->
   <div
     class="relative overflow-hidden bg-white min-h-85 md:min-h-100 flex items-center"
-    :style="hero?.image ? `background: url('${hero.image}') no-repeat center / cover` : ''"
+    :style="heroImage ? `background: url('${heroImage}') no-repeat center / cover` : ''"
   >
-    <div v-if="!hero?.image" class="absolute inset-y-0 right-0 w-1/2 md:w-[55%] pointer-events-none select-none">
+    <div v-if="!heroImage" class="absolute inset-y-0 right-0 w-1/2 md:w-[55%] pointer-events-none select-none">
       <div class="absolute inset-0 bg-linear-to-r from-white via-white/60 to-transparent z-10" />
       <img src="/img/Hero.png" alt="АУГЗ здание" class="w-full h-full object-cover object-right" />
     </div>
@@ -309,6 +309,7 @@ const aboutContent = useAboutPageContent()
 
 // ── API sections ──────────────────────────────────────────────
 const hero         = computed(() => aboutContent.value?.hero)
+const heroImage    = useVerifiedImage(() => hero.value?.image)
 const mission      = computed(() => aboutContent.value?.mission)
 const missionStats = computed(() => mission.value?.stats ?? [])
 const values       = computed(() => aboutContent.value?.values)

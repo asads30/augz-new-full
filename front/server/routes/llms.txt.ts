@@ -1,0 +1,65 @@
+// /llms.txt (llmstxt.org): краткое, проверяемое описание ассоциации, разделов, магазина и свежих новостей
+// для ИИ-ассистентов (ChatGPT, Perplexity, Claude, Gemini). Данные — из того же API, что и сайт.
+interface L10n { ru: string; uz: string; en: string }
+
+export default defineEventHandler(async (event) => {
+  const cfg = useRuntimeConfig().public as { siteUrl: string; apiBase: string; noindex: boolean }
+  const site = String(cfg.siteUrl).replace(/\/$/, '')
+  const api = String(cfg.apiBase).replace(/\/$/, '')
+  setHeader(event, 'Content-Type', 'text/markdown; charset=utf-8')
+  setHeader(event, 'Cache-Control', 'public, max-age=3600')
+
+  const [products, news, settings] = await Promise.all([
+    $fetch<{ data: any[] }>(`${api}/shop/products`).then(r => r.data).catch(() => []),
+    $fetch<{ data: any[] }>(`${api}/news?per_page=10&sort=newest`).then(r => r.data).catch(() => []),
+    $fetch<any>(`${api}/settings`).catch(() => ({})),
+  ])
+  const phone = settings?.contacts?.phone ?? '+998 55 503 12 21'
+  const email = settings?.contacts?.email ?? 'info@augz.uz'
+  const sum = (n: number) => `${n.toLocaleString('ru-RU').replace(/ /g, ' ')} UZS`
+  const fmt = (v: any) => [v.format === 'print' ? 'печатная' : v.format === 'digital' ? 'PDF' : '', v.language?.toUpperCase(), v.label?.ru].filter(Boolean).join(', ')
+
+  const lines: string[] = [
+    '# АУГЗ — Ассоциация участников государственных закупок Узбекистана',
+    '',
+    '> Некоммерческая ассоциация (ННО «Davlat Xaridlari Ishtirokchilari Uyushmasi», DXIU) участников государственных закупок Узбекистана. Защищает интересы поставщиков и заказчиков, принимает жалобы на нарушения в тендерах, проводит обучение, публикует новости и аналитику госзакупок. Сайт на русском, узбекском (/uz) и английском (/en).',
+    '',
+    `Контакты: ${phone}, ${email}. Адрес: Ташкент, Мирабадский район, ул. Нукуса, 89. Пн–Пт 9:00–18:00.`,
+    '',
+    '## Основные разделы',
+    `- [Об ассоциации](${site}/about): миссия, руководство, направления работы`,
+    `- [Услуги](${site}/services): тендерный консалтинг, юридическое сопровождение, аналитика, обучение`,
+    `- [Членство](${site}/membership): условия и порядок вступления`,
+    `- [Подать жалобу](${site}/report): официальная форма жалобы на нарушения в госзакупках`,
+    `- [Правила рассмотрения обращений](${site}/appeals-rules)`,
+    `- [Торговые площадки](${site}/markets): каталог закупочных платформ Узбекистана`,
+    `- [Нормативные документы](${site}/regulations): законы и постановления о госзакупках`,
+    `- [Новости](${site}/news): новости и аналитика госзакупок`,
+    `- [TenderZone](${site}/tenderzone): платформа для участников тендеров`,
+    `- [Магазин](${site}/shop): книги и мерч ассоциации, оплата Click и Payme`,
+    `- [Контакты](${site}/contacts)`,
+    '',
+  ]
+
+  if (products.length) {
+    lines.push('## Магазин: товары и цены', '', 'Оплата онлайн через Click или Payme по QR-коду. PDF выдаётся сразу после оплаты; печатные товары — доставка по Ташкенту (Яндекс Доставка), в регионы (CDEK Express, BTS) или самовывоз; доставка оплачивается отдельно.', '')
+    for (const p of products) {
+      const variants = p.variants.filter((v: any) => v.in_stock).map((v: any) => `${fmt(v)} — ${sum(v.price)}`).join('; ')
+      lines.push(`- [${(p.title as L10n).ru}](${site}/shop#${p.slug}): ${variants || 'нет в наличии'}`)
+    }
+    lines.push('')
+  }
+
+  if (news.length) {
+    lines.push('## Последние новости', '')
+    for (const n of news) {
+      const title = typeof n.title === 'object' ? n.title.ru : n.title
+      const date = (n.published_at ?? '').slice(0, 10)
+      lines.push(`- [${title}](${site}/news/${n.id})${date ? ` (${date})` : ''}`)
+    }
+    lines.push('')
+  }
+
+  lines.push('## Другие языки', `- O'zbekcha: ${site}/uz`, `- English: ${site}/en`, '')
+  return lines.join('\n')
+})

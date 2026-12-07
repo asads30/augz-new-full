@@ -21,10 +21,12 @@ export default defineNuxtConfig({
     ],
     defaultLocale: 'ru',
     strategy: 'prefix_except_default',
+    // абсолютные hreflang/canonical (useLocaleHead в app.vue)
+    baseUrl: process.env.NUXT_PUBLIC_SITE_URL ?? 'https://dxu.uz',
   },
 
   site: {
-    url: process.env.NUXT_PUBLIC_SITE_URL ?? 'https://augz.uz',
+    url: process.env.NUXT_PUBLIC_SITE_URL ?? 'https://dxu.uz',
     name: 'АУГЗ — Ассоциация участников государственных закупок',
     description: 'Новости, аналитика и события в сфере государственных закупок Узбекистана',
     defaultLocale: 'ru',
@@ -44,7 +46,9 @@ export default defineNuxtConfig({
     public: {
       yandexMapsApiKey: process.env.NUXT_PUBLIC_YANDEX_MAPS_API_KEY ?? '',
       apiBase: process.env.NUXT_PUBLIC_API_BASE ?? 'http://localhost:8000/api',
-      siteUrl: process.env.NUXT_PUBLIC_SITE_URL ?? 'https://augz.uz',
+      siteUrl: process.env.NUXT_PUBLIC_SITE_URL ?? 'https://dxu.uz',
+      // демо/стейджинг: true — запрет индексации (robots.txt Disallow + meta noindex)
+      noindex: process.env.NUXT_PUBLIC_NOINDEX === 'true',
       gtmId: process.env.NUXT_PUBLIC_GTM_ID ?? '',
     },
   },

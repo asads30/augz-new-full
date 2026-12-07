@@ -183,7 +183,6 @@ useSeoMeta({
   ogImage: `${siteUrl}/og-default.jpeg`,
 })
 useHead({
-  link: [{ rel: 'canonical', href: `${siteUrl}/regulations` }],
 })
 
 interface RegulatoryDocument {

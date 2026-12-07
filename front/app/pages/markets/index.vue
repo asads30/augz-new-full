@@ -230,19 +230,8 @@ const config = useRuntimeConfig()
 const localePath = useLocalePath()
 
 const siteUrl = config.public.siteUrl as string
-useSeoMeta({
-  title: 'Торговые площадки Узбекистана — АУГЗ',
-  description: 'Полный каталог государственных и корпоративных закупочных платформ Узбекистана: официальные ссылки, описания и инструкции по регистрации.',
-  ogType: 'website',
-  ogSiteName: 'АУГЗ',
-  ogTitle: 'Торговые площадки Узбекистана — АУГЗ',
-  ogDescription: 'Полный каталог закупочных платформ Узбекистана.',
-  ogImage: `${siteUrl}/og-default.jpeg`,
-  ogUrl: `${siteUrl}/markets`,
-  twitterCard: 'summary_large_image',
-})
+usePageSeo('markets')
 useHead({
-  link: [{ rel: 'canonical', href: `${siteUrl}/markets` }],
 })
 
 // ── Hero from CMS ─────────────────────────────────────────────────────────

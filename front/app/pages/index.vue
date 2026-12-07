@@ -21,17 +21,5 @@ if (data.value?.content) {
   pageContent.value = data.value.content
 }
 
-useSeoMeta({
-  title: 'АУГЗ — Ассоциация участников государственных закупок Узбекистана',
-  description: 'Официальный сайт АУГЗ: защита интересов участников тендеров, новости, аналитика и инструменты для государственных закупок Узбекистана.',
-  ogTitle: 'АУГЗ — Ассоциация участников государственных закупок',
-  ogDescription: 'Официальный сайт АУГЗ: защита интересов участников тендеров, новости, аналитика и инструменты для государственных закупок Узбекистана.',
-  ogImage: '/og-default.jpg',
-  ogUrl: 'https://augz.uz',
-  ogType: 'website',
-  twitterCard: 'summary_large_image',
-  twitterTitle: 'АУГЗ — Ассоциация участников государственных закупок',
-  twitterDescription: 'Официальный сайт АУГЗ: защита интересов участников тендеров, новости, аналитика.',
-  twitterImage: '/og-default.jpg',
-})
+usePageSeo('home')
 </script>

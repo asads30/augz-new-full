@@ -13,6 +13,7 @@
           <h1 class="text-3xl md:text-4xl font-black uppercase tracking-tight">{{ t('shop.nav') }}</h1>
           <span class="pb-1 text-sm text-gray-400 tabular-nums">{{ t('shop.items_count', { n: products.length }) }}</span>
         </div>
+        <p class="-mt-3 mb-6 max-w-2xl text-sm leading-relaxed text-gray-500">{{ t('shop.subtitle') }}</p>
         <div v-if="pending" class="py-20 flex justify-center">
           <Icon name="heroicons:arrow-path" class="w-5 h-5 animate-spin text-gray-300" />
         </div>
@@ -32,6 +33,7 @@
       </div>
     </section>
 
+    <ShopFaq />
     <ShopContacts v-if="settings" :settings="settings" />
 
     <!-- Корзина: плавающая кнопка только на странице магазина -->
@@ -104,11 +106,6 @@ useSeoMeta({
 })
 useHead(() => ({
   link: [
-    { rel: 'canonical', href: `${siteUrl}${path.value}` },
-    { rel: 'alternate', hreflang: 'ru', href: `${siteUrl}/shop` },
-    { rel: 'alternate', hreflang: 'uz', href: `${siteUrl}/uz/shop` },
-    { rel: 'alternate', hreflang: 'en', href: `${siteUrl}/en/shop` },
-    { rel: 'alternate', hreflang: 'x-default', href: `${siteUrl}/shop` },
   ],
   script: [{
     type: 'application/ld+json',
