@@ -20,7 +20,8 @@
 const { locale } = useI18n()
 const promo = useShopPromo()
 // режим заявок: оплата через менеджера, без QR на сайте
-const req = computed(() => useShopMode().value === 'request')
+const shopMode = useShopMode()
+const req = computed(() => shopMode.value === 'request')
 
 const pdf = computed(() => promo.value?.pdf_with_print_percent ?? 50)
 const tiers = computed(() => [...(promo.value?.wholesale_tiers ?? [{ min: 10, percent: 10 }, { min: 30, percent: 15 }])].sort((a, b) => a.min - b.min))
