@@ -156,14 +156,14 @@ const news = computed(() => (newsData.value?.data ?? []).slice(0, 3).map(item =>
   date: item.published_at
     ? new Date(item.published_at).toLocaleDateString('ru-RU', { day: 'numeric', month: 'long', year: 'numeric' })
     : '',
-  image: item.image ?? undefined,
+  image: imageUrl(item.image) || undefined,
   title: item.title,
   excerpt: item.excerpt,
 })))
 
 const featured = computed(() => (featuredData.value?.data ?? []).map(item => ({
   id: item.id,
-  image: item.image ?? undefined,
+  image: imageUrl(item.image) || undefined,
   title: item.title,
   description: item.excerpt,
 })))

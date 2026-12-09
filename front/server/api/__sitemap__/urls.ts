@@ -6,6 +6,8 @@ interface NewsItem {
   image: string | null
 }
 
+const LOCALES = ['', '/uz', '/en'] as const
+
 export default defineEventHandler(async () => {
   const config = useRuntimeConfig()
   const apiBase = config.public.apiBase
@@ -15,15 +17,19 @@ export default defineEventHandler(async () => {
       `${apiBase}/news?per_page=200&sort=newest`,
     )
 
-    return (res.data ?? []).map((article) => ({
-      loc: `/news/${article.id}`,
-      lastmod: article.published_at ?? undefined,
-      changefreq: 'weekly',
-      priority: 0.8,
-      images: article.image
-        ? [{ loc: article.image, title: `Article ${article.id}` }]
-        : undefined,
-    }))
+    // Новости существуют на трёх языках, поэтому в карту сайта кладём все три адреса.
+    // API отдаёт картинки по http — для карты сайта и структурированных данных нужен https.
+    return (res.data ?? []).flatMap((article) =>
+      LOCALES.map((prefix) => ({
+        loc: `${prefix}/news/${article.id}`,
+        lastmod: article.published_at ?? undefined,
+        changefreq: 'weekly' as const,
+        priority: prefix === '' ? 0.8 : 0.6,
+        images: article.image
+          ? [{ loc: article.image.replace(/^http:\/\//i, 'https://'), title: `Article ${article.id}` }]
+          : undefined,
+      })),
+    )
   } catch {
     return []
   }

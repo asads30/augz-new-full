@@ -17,7 +17,7 @@
         :class="article.image ? '' : 'bg-gray-950'"
       >
         <template v-if="article.image">
-          <img :src="article.image" :alt="article.title" class="absolute inset-0 w-full h-full object-cover" />
+          <img :src="articleImage" :alt="article.title" class="absolute inset-0 w-full h-full object-cover" />
           <div class="absolute inset-0 bg-linear-to-t from-black/85 via-black/40 to-black/10" />
         </template>
         <div v-else class="absolute inset-0 bg-linear-to-br from-gray-950 to-gray-800" />
@@ -247,6 +247,11 @@ const siteUrl = config.public.siteUrl as string
 // адрес материала с языковым префиксом (/uz/news/…), canonical ставит app.vue
 const localePathNews = useLocalePath()
 const canonicalUrl = computed(() => `${siteUrl}${localePathNews(`/news/${articleId}`)}`)
+// краулеры игнорируют http:// в OG/JSON-LD — картинку всегда отдаём по https
+const articleImage = computed(() => {
+  const raw = article.value?.image
+  return raw ? raw.replace(/^http:\/\//i, 'https://') : `${String(siteUrl).replace(/\/+$/, '')}/og-default.jpeg`
+})
 
 useSeoMeta({
   // Basic
@@ -259,7 +264,7 @@ useSeoMeta({
   ogSiteName: 'АУГЗ',
   ogTitle: () => article.value?.title ?? '',
   ogDescription: () => article.value?.excerpt ?? '',
-  ogImage: () => article.value?.image ?? `${siteUrl}/og-default.jpeg`,
+  ogImage: () => articleImage.value,
   ogImageWidth: '1200',
   ogImageHeight: '630',
   ogUrl: () => canonicalUrl.value,
@@ -274,7 +279,7 @@ useSeoMeta({
   twitterCard: 'summary_large_image',
   twitterTitle: () => article.value?.title ?? '',
   twitterDescription: () => article.value?.excerpt ?? '',
-  twitterImage: () => article.value?.image ?? `${siteUrl}/og-default.jpeg`,
+  twitterImage: () => articleImage.value,
 })
 
 // JSON-LD structured data (NewsArticle schema.org) — read by Google News, Search
@@ -285,9 +290,7 @@ const jsonLd = computed(() => {
     '@type': 'NewsArticle',
     'headline': article.value.title,
     'description': article.value.excerpt,
-    'image': article.value.image
-      ? [article.value.image]
-      : [`${siteUrl}/og-default.jpeg`],
+    'image': [articleImage.value],
     'datePublished': article.value.published_at ?? undefined,
     'dateModified': article.value.published_at ?? undefined,
     'url': canonicalUrl.value,

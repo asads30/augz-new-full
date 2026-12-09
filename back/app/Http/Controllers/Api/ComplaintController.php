@@ -9,6 +9,7 @@ use App\Mail\ComplaintReceived;
 use App\Models\Complaint;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Response;
+use Illuminate\Support\Facades\Log;
 use Illuminate\Support\Facades\Mail;
 
 class ComplaintController extends Controller
@@ -35,8 +36,17 @@ class ComplaintController extends Controller
             ['track_code' => Complaint::generateTrackCode()]
         ));
 
+        // Письмо — уведомление, а не условие приёма жалобы.
+        // Сбой почты не должен отменять уже сохранённую жалобу.
         if (!empty($data['email'])) {
-            Mail::to($data['email'])->send(new ComplaintReceived($complaint->fresh()));
+            try {
+                Mail::to($data['email'])->send(new ComplaintReceived($complaint->fresh()));
+            } catch (\Throwable $e) {
+                Log::error('Complaint notification failed', [
+                    'track_code' => $complaint->track_code,
+                    'error'      => $e->getMessage(),
+                ]);
+            }
         }
 
         return (new ComplaintResource($complaint->fresh()))
