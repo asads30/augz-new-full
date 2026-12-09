@@ -65,6 +65,8 @@ export interface ShopSettings {
   bot_username: string
   /** request — заявка, менеджер перезванивает; online — оплата Click/Payme по QR */
   payment_mode?: 'online' | 'request'
+  /** false — магазин ещё не запущен: noindex, нет в меню */
+  public?: boolean
 }
 
 export interface CartLine { variantId: number; productId: number; qty: number }

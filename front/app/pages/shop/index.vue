@@ -107,6 +107,8 @@ useSeoMeta({
   ogTitle: () => t('shop.seo_title'),
   ogDescription: () => t(mode.value === 'online' ? 'shop.seo_desc' : 'shop.seo_desc_req'),
   ogImage: () => products.value[0]?.images[0] ?? `${siteUrl}/og-default.jpeg`,
+  // магазин ещё не запущен (SHOP_PUBLIC=false) — не индексировать
+  robots: () => (settings.value?.public === false ? 'noindex, nofollow' : undefined),
 })
 useHead(() => ({
   link: [

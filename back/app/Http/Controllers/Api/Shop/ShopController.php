@@ -75,6 +75,7 @@ class ShopController extends Controller
             'is_working_time' => ShopSettings::isWorkingTime(),
             'bot_username'    => config('shop.telegram.username'),
             'payment_mode'    => config('shop.payment_mode'),
+            'public'          => config('shop.public'),
             'promo'           => [
                 'pdf_with_print_percent' => (int) $s['pdf_with_print_percent'],
                 'wholesale_tiers'        => $s['wholesale_tiers'],

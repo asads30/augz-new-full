@@ -9,8 +9,10 @@ export default defineEventHandler(async (event) => {
   setHeader(event, 'Content-Type', 'text/markdown; charset=utf-8')
   setHeader(event, 'Cache-Control', 'public, max-age=3600')
 
+  // магазин скрыт до запуска (SHOP_PUBLIC=false) — в llms.txt его не упоминаем
+  const shopPublic = await $fetch<{ public?: boolean }>(`${api}/shop/settings`).then(s => s.public !== false).catch(() => false)
   const [products, news, settings] = await Promise.all([
-    $fetch<{ data: any[] }>(`${api}/shop/products`).then(r => r.data).catch(() => []),
+    shopPublic ? $fetch<{ data: any[] }>(`${api}/shop/products`).then(r => r.data).catch(() => []) : Promise.resolve([]),
     $fetch<{ data: any[] }>(`${api}/news?per_page=10&sort=newest`).then(r => r.data).catch(() => []),
     $fetch<any>(`${api}/settings`).catch(() => ({})),
   ])
@@ -36,13 +38,13 @@ export default defineEventHandler(async (event) => {
     `- [Нормативные документы](${site}/regulations): законы и постановления о госзакупках`,
     `- [Новости](${site}/news): новости и аналитика госзакупок`,
     `- [TenderZone](${site}/tenderzone): платформа для участников тендеров`,
-    `- [Магазин](${site}/shop): книги и мерч ассоциации, оплата Click и Payme`,
+    ...(shopPublic ? [`- [Магазин](${site}/shop): книги и мерч ассоциации`] : []),
     `- [Контакты](${site}/contacts)`,
     '',
   ]
 
   if (products.length) {
-    lines.push('## Магазин: товары и цены', '', 'Оплата онлайн через Click или Payme по QR-коду. PDF выдаётся сразу после оплаты; печатные товары — доставка по Ташкенту (Яндекс Доставка), в регионы (CDEK Express, BTS) или самовывоз; доставка оплачивается отдельно.', '')
+    lines.push('## Магазин: товары и цены', '', 'Заказ — заявкой на сайте или онлайн-оплатой (Click/Payme), PDF выдаётся после оплаты; печатные товары — доставка по Ташкенту (Яндекс Доставка), в регионы (CDEK Express, BTS) или самовывоз; доставка оплачивается отдельно.', '')
     for (const p of products) {
       const variants = p.variants.filter((v: any) => v.in_stock).map((v: any) => `${fmt(v)} — ${sum(v.price)}`).join('; ')
       lines.push(`- [${(p.title as L10n).ru}](${site}/shop#${p.slug}): ${variants || 'нет в наличии'}`)

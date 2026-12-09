@@ -11,7 +11,10 @@ class NavbarController extends Controller
 {
     public function index(): AnonymousResourceCollection
     {
-        $links = NavbarLink::orderBy('position')->get();
+        $links = NavbarLink::orderBy('position')
+            // магазин скрыт до запуска (SHOP_PUBLIC=false) — пункт меню не отдаём
+            ->when(! config('shop.public'), fn ($q) => $q->where('href', '!=', '/shop'))
+            ->get();
 
         return NavbarLinkResource::collection($links);
     }
