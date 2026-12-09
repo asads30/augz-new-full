@@ -39,8 +39,9 @@ class NewsArticleResource extends JsonResource
     private function resolveImage(): string
     {
         if (!$this->image) return config('app.frontend_url', config('app.url')) . '/og-default.jpeg';
-        return str_starts_with($this->image, 'http') || str_starts_with($this->image, '/')
-            ? $this->image
-            : asset("storage/{$this->image}");
+        if (str_starts_with($this->image, 'http') || str_starts_with($this->image, '/')) {
+            return $this->image;
+        }
+        return rtrim(config('app.url'), '/') . '/storage/' . $this->image;
     }
 }

@@ -182,10 +182,6 @@ useSeoMeta({
   ogDescription: t('regulations_page.seo_desc'),
   ogImage: `${siteUrl}/og-default.jpeg`,
 })
-useHead({
-  link: [{ rel: 'canonical', href: `${siteUrl}/regulations` }],
-})
-
 interface RegulatoryDocument {
   id: number
   title: string

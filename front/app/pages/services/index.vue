@@ -1007,15 +1007,14 @@ const defaultSections: any[] = [
 ]
 
 useSeoMeta({
-  title: 'Услуги АУГЗ — консалтинг, аналитика, сопровождение в закупках',
-  description: 'Полный спектр услуг для участников тендеров: тендерный консалтинг, юридическое сопровождение, аналитика рынка, цифровые решения и корпоративное обучение.',
-  ogTitle: 'Услуги АУГЗ — консалтинг и сопровождение в закупках',
-  ogDescription: 'Тендерный консалтинг, юридическое сопровождение, аналитика рынка, цифровые решения и обучение для участников государственных закупок.',
+  title: () => t('meta.services.title'),
+  description: () => t('meta.services.description'),
+  ogTitle: () => t('meta.services.title'),
+  ogDescription: () => t('meta.services.description'),
   ogImage: '/og-default.jpg',
-  ogUrl: 'https://augz.uz/services',
   ogType: 'website',
   twitterCard: 'summary_large_image',
-  twitterTitle: 'Услуги АУГЗ',
-  twitterDescription: 'Консалтинг, аналитика, юридическое сопровождение и цифровые решения для участников тендеров.',
+  twitterTitle: () => t('meta.services.title'),
+  twitterDescription: () => t('meta.services.description'),
 })
 </script>

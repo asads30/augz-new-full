@@ -373,10 +373,12 @@ class TradingPlatformSeeder extends Seeder
 
         Storage::disk('public')->makeDirectory('logos');
 
-        foreach (glob("{$src}/*.{png,jpg,jpeg,svg,webp}", GLOB_BRACE) as $file) {
-            $name = basename($file);
-            if (!Storage::disk('public')->exists("logos/{$name}")) {
-                Storage::disk('public')->put("logos/{$name}", file_get_contents($file));
+        foreach (['png', 'jpg', 'jpeg', 'svg', 'webp'] as $ext) {
+            foreach (glob("{$src}/*.{$ext}") as $file) {
+                $name = basename($file);
+                if (!Storage::disk('public')->exists("logos/{$name}")) {
+                    Storage::disk('public')->put("logos/{$name}", file_get_contents($file));
+                }
             }
         }
     }

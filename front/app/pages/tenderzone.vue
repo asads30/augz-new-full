@@ -182,17 +182,18 @@ const t = useLocaleText()
 const leadModalOpen = ref(false)
 const leadType = ref<'free' | 'demo'>('free')
 
+const { t: $t } = useI18n()
+
 useSeoMeta({
-  title: 'TenderZone — платформа для участников тендеров | АУГЗ',
-  description: 'TenderZone от АУГЗ: AI-помощник для подготовки тендерных заявок, мониторинг площадок, аналитика победителей и уведомления в Telegram. Попробуйте бесплатно.',
-  ogTitle: 'TenderZone — платформа для участников тендеров',
-  ogDescription: 'TenderZone от АУГЗ: AI-помощник для подготовки тендерных заявок, мониторинг площадок, аналитика победителей.',
+  title: () => $t('meta.tenderzone.title'),
+  description: () => $t('meta.tenderzone.description'),
+  ogTitle: () => $t('meta.tenderzone.title'),
+  ogDescription: () => $t('meta.tenderzone.description'),
   ogImage: '/og-default.jpg',
-  ogUrl: 'https://augz.uz/tenderzone',
   ogType: 'website',
   twitterCard: 'summary_large_image',
-  twitterTitle: 'TenderZone — платформа для участников тендеров | АУГЗ',
-  twitterDescription: 'AI-помощник для подготовки тендерных заявок и мониторинга площадок. Попробуйте бесплатно.',
+  twitterTitle: () => $t('meta.tenderzone.title'),
+  twitterDescription: () => $t('meta.tenderzone.description'),
 })
 </script>
 

@@ -162,7 +162,7 @@
                 <!-- Image: top on mobile, right on sm+ -->
                 <div v-if="article.image" class="sm:hidden w-full h-40 rounded-xl overflow-hidden bg-gray-100 shrink-0">
                   <img
-                    :src="article.image"
+                    :src="imageUrl(article.image)"
                     :alt="article.title"
                     class="w-full h-full object-cover group-hover:scale-105 transition-transform duration-300"
                   />
@@ -211,7 +211,7 @@
                 <div class="hidden sm:block shrink-0 w-28 h-20 rounded-xl overflow-hidden bg-gray-100 self-start mt-1">
                   <img
                     v-if="article.image"
-                    :src="article.image"
+                    :src="imageUrl(article.image)"
                     :alt="article.title"
                     class="w-full h-full object-cover group-hover:scale-105 transition-transform duration-300"
                   />
@@ -356,20 +356,17 @@ const localePath = useLocalePath()
 // SEO for the news listing page
 const siteUrl = config.public.siteUrl as string
 useSeoMeta({
-  title: 'Новости и аналитика — АУГЗ',
-  description: 'Актуальные новости, аналитика и события в сфере государственных закупок Узбекистана. Законодательство, расследования, официальные сообщения.',
+  title: () => t('meta.news.title'),
+  description: () => t('meta.news.description'),
+  ogTitle: () => t('meta.news.title'),
+  ogDescription: () => t('meta.news.description'),
   ogType: 'website',
   ogSiteName: 'АУГЗ',
-  ogTitle: 'Новости и аналитика — АУГЗ',
-  ogDescription: 'Актуальные новости, аналитика и события в сфере государственных закупок Узбекистана.',
   ogImage: `${siteUrl}/og-default.jpeg`,
-  ogUrl: `${siteUrl}/news`,
   twitterCard: 'summary_large_image',
+  twitterTitle: () => t('meta.news.title'),
+  twitterDescription: () => t('meta.news.description'),
 })
-useHead({
-  link: [{ rel: 'canonical', href: `${siteUrl}/news` }],
-})
-
 // ── Static stats ──────────────────────────────────────────────────────────
 
 const heroStats = [

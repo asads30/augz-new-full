@@ -183,7 +183,6 @@ useSeoMeta({
   description: () => t('privacy_page.seo_desc'),
   ogTitle: () => t('privacy_page.seo_title'),
   ogDescription: () => t('privacy_page.seo_desc'),
-  ogUrl: 'https://augz.uz/privacy',
   ogType: 'website',
   robots: 'index, follow',
 })

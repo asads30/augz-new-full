@@ -19,16 +19,17 @@ if (data.value?.content) {
   aboutContent.value = data.value.content
 }
 
+const { t } = useI18n()
+
 useSeoMeta({
-  title: 'О нас — АУГЗ',
-  description: 'АУГЗ — некоммерческая ассоциация, объединяющая участников государственных закупок Узбекистана. Наша миссия: честные тендеры, поддержка бизнеса, развитие отрасли.',
-  ogTitle: 'О нас — АУГЗ',
-  ogDescription: 'АУГЗ — некоммерческая ассоциация, объединяющая участников государственных закупок Узбекистана.',
+  title: () => t('meta.about.title'),
+  description: () => t('meta.about.description'),
+  ogTitle: () => t('meta.about.title'),
+  ogDescription: () => t('meta.about.description'),
   ogImage: '/og-default.jpg',
-  ogUrl: 'https://augz.uz/about',
   ogType: 'website',
   twitterCard: 'summary_large_image',
-  twitterTitle: 'О нас — АУГЗ',
-  twitterDescription: 'АУГЗ — некоммерческая ассоциация, объединяющая участников государственных закупок Узбекистана.',
+  twitterTitle: () => t('meta.about.title'),
+  twitterDescription: () => t('meta.about.description'),
 })
 </script>

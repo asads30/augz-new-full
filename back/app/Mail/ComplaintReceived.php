@@ -18,7 +18,7 @@ class ComplaintReceived extends Mailable
     public function envelope(): Envelope
     {
         return new Envelope(
-            from: new \Illuminate\Mail\Mailables\Address('info@augz.uz', 'АУГЗ'),
+            from: new \Illuminate\Mail\Mailables\Address('complaints@dxu.uz', 'АУГЗ'),
             subject: 'Ваша жалоба принята — ' . $this->complaint->track_code,
         );
     }

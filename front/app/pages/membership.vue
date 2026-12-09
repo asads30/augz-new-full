@@ -4,16 +4,17 @@
 <script setup lang="ts">
 import Membership from '~/components/membership/index.vue'
 
+const { t } = useI18n()
+
 useSeoMeta({
-  title: 'Членство в АУГЗ — вступить в ассоциацию',
-  description: 'Станьте членом АУГЗ и получите доступ к юридической поддержке, аналитике, обучению и защите ваших интересов в государственных закупках Узбекистана.',
-  ogTitle: 'Членство в АУГЗ',
-  ogDescription: 'Станьте членом АУГЗ и получите доступ к юридической поддержке, аналитике, обучению и защите интересов в государственных закупках.',
+  title: () => t('meta.membership.title'),
+  description: () => t('meta.membership.description'),
+  ogTitle: () => t('meta.membership.title'),
+  ogDescription: () => t('meta.membership.description'),
   ogImage: '/og-default.jpg',
-  ogUrl: 'https://augz.uz/membership',
   ogType: 'website',
   twitterCard: 'summary_large_image',
-  twitterTitle: 'Членство в АУГЗ',
-  twitterDescription: 'Вступите в АУГЗ — ассоциацию участников государственных закупок Узбекистана.',
+  twitterTitle: () => t('meta.membership.title'),
+  twitterDescription: () => t('meta.membership.description'),
 })
 </script>

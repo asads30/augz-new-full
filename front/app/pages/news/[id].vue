@@ -17,7 +17,7 @@
         :class="article.image ? '' : 'bg-gray-950'"
       >
         <template v-if="article.image">
-          <img :src="article.image" :alt="article.title" class="absolute inset-0 w-full h-full object-cover" />
+          <img :src="articleImage" :alt="article.title" class="absolute inset-0 w-full h-full object-cover" />
           <div class="absolute inset-0 bg-linear-to-t from-black/85 via-black/40 to-black/10" />
         </template>
         <div v-else class="absolute inset-0 bg-linear-to-br from-gray-950 to-gray-800" />
@@ -243,8 +243,16 @@ const relatedArticles = computed(() =>
 
 // ── SEO ───────────────────────────────────────────────────────────────────
 
-const siteUrl = config.public.siteUrl as string
-const canonicalUrl = computed(() => `${siteUrl}/news/${articleId}`)
+const siteUrl = (config.public.siteUrl as string).replace(/\/+$/, '')
+const canonicalUrl = computed(() => {
+  const prefix = locale.value === 'ru' ? '' : `/${locale.value}`
+  return `${siteUrl}${prefix}/news/${articleId}`
+})
+// Crawlers ignore http:// URLs in OG/JSON-LD — always serve the image over https
+const articleImage = computed(() => {
+  const raw = article.value?.image
+  return raw ? raw.replace(/^http:\/\//i, 'https://') : `${siteUrl}/og-default.jpeg`
+})
 
 useSeoMeta({
   // Basic
@@ -257,7 +265,7 @@ useSeoMeta({
   ogSiteName: 'АУГЗ',
   ogTitle: () => article.value?.title ?? '',
   ogDescription: () => article.value?.excerpt ?? '',
-  ogImage: () => article.value?.image ?? `${siteUrl}/og-default.jpeg`,
+  ogImage: () => articleImage.value,
   ogImageWidth: '1200',
   ogImageHeight: '630',
   ogUrl: () => canonicalUrl.value,
@@ -272,7 +280,7 @@ useSeoMeta({
   twitterCard: 'summary_large_image',
   twitterTitle: () => article.value?.title ?? '',
   twitterDescription: () => article.value?.excerpt ?? '',
-  twitterImage: () => article.value?.image ?? `${siteUrl}/og-default.jpeg`,
+  twitterImage: () => articleImage.value,
 })
 
 // JSON-LD structured data (NewsArticle schema.org) — read by Google News, Search
@@ -283,9 +291,7 @@ const jsonLd = computed(() => {
     '@type': 'NewsArticle',
     'headline': article.value.title,
     'description': article.value.excerpt,
-    'image': article.value.image
-      ? [article.value.image]
-      : [`${siteUrl}/og-default.jpeg`],
+    'image': [articleImage.value],
     'datePublished': article.value.published_at ?? undefined,
     'dateModified': article.value.published_at ?? undefined,
     'url': canonicalUrl.value,
@@ -320,7 +326,6 @@ const breadcrumbLd = computed(() => JSON.stringify({
 }))
 
 useHead({
-  link: [{ rel: 'canonical', href: () => canonicalUrl.value }],
   script: [
     { type: 'application/ld+json', innerHTML: () => jsonLd.value },
     { type: 'application/ld+json', innerHTML: () => breadcrumbLd.value },

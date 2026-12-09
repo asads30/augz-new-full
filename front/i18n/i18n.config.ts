@@ -7,6 +7,45 @@ export default defineI18nConfig(() => ({
         uz: 'UZ',
         en: 'EN',
       },
+      meta: {
+        home: {
+          title: 'АУГЗ - Тендеры, аукционы и государственные закупки в Узбекистане',
+          description: 'Все о государственных закупках, тендерах и аукционах в Узбекистане. АУГЗ предоставляет услуги квалифицированных брокеров, помощь в подготовке документов и сопровождение на всех этапах торгов.',
+          og_image_alt: 'АУГЗ — Ассоциация участников государственных закупок Узбекистана',
+        },
+        about: {
+          title: 'О нас — АУГЗ',
+          description: 'АУГЗ — некоммерческая ассоциация, объединяющая участников государственных закупок Узбекистана. Наша миссия: честные тендеры, поддержка бизнеса, развитие отрасли.',
+        },
+        services: {
+          title: 'Услуги АУГЗ — консалтинг, аналитика, сопровождение в закупках',
+          description: 'Полный спектр услуг для участников тендеров: тендерный консалтинг, юридическое сопровождение, аналитика рынка, цифровые решения и корпоративное обучение.',
+        },
+        news: {
+          title: 'Новости и аналитика — АУГЗ',
+          description: 'Актуальные новости, аналитика и события в сфере государственных закупок Узбекистана. Законодательство, расследования, официальные сообщения.',
+        },
+        contacts: {
+          title: 'Контакты — АУГЗ',
+          description: "Свяжитесь с АУГЗ: телефон +998 55 503 12 21, email info{'@'}augz.uz. Офис: г. Ташкент, Мирабадский район, ул. Нукуса, 89. Пн–Пт с 9:00 до 18:00.",
+        },
+        markets: {
+          title: 'Торговые площадки Узбекистана — АУГЗ',
+          description: 'Полный каталог государственных и корпоративных закупочных платформ Узбекистана: официальные ссылки, описания и инструкции по регистрации.',
+        },
+        membership: {
+          title: 'Членство в АУГЗ — вступить в ассоциацию',
+          description: 'Станьте членом АУГЗ и получите доступ к юридической поддержке, аналитике, обучению и защите ваших интересов в государственных закупках Узбекистана.',
+        },
+        tenderzone: {
+          title: "TenderZone — платформа для участников тендеров {'|'} АУГЗ",
+          description: 'TenderZone от АУГЗ: AI-помощник для подготовки тендерных заявок, мониторинг площадок, аналитика победителей и уведомления в Telegram. Попробуйте бесплатно.',
+        },
+        report: {
+          title: 'Сообщить о нарушении в закупках — АУГЗ',
+          description: 'Подайте жалобу на нарушения в государственных закупках через официальную форму АУГЗ. Отслеживайте статус обращения онлайн.',
+        },
+      },
       nav: {
         home: 'Главная',
         about: 'О нас',
@@ -508,6 +547,45 @@ export default defineI18nConfig(() => ({
         uz: 'UZ',
         en: 'EN',
       },
+      meta: {
+        home: {
+          title: 'AUGZ - Oʻzbekistonda tenderlar, auksionlar va davlat xaridlari',
+          description: 'Oʻzbekistonda davlat xaridlari, tenderlar va auksionlar haqida barcha maʼlumot. AUGZ malakali brokerlar xizmatlarini, hujjatlarni tayyorlashda yordamni va savdolarning barcha bosqichlarida hamrohlikni taqdim etadi.',
+          og_image_alt: 'AUGZ — Oʻzbekiston davlat xaridlari ishtirokchilari assotsiatsiyasi',
+        },
+        about: {
+          title: 'AUGZ haqida — missiya va maqsadlar',
+          description: 'AUGZ — Oʻzbekistonda davlat xaridlari ishtirokchilarini birlashtiruvchi notijorat assotsiatsiya. Missiyamiz: halol tenderlar va biznesni qoʻllab-quvvatlash.',
+        },
+        services: {
+          title: 'AUGZ xizmatlari — konsalting va tender hamrohligi',
+          description: 'Tender ishtirokchilari uchun toʻliq xizmatlar: tender konsaltingi, yuridik hamrohlik, bozor tahlili, raqamli yechimlar va korporativ oʻqitish.',
+        },
+        news: {
+          title: 'Yangiliklar va tahlil — AUGZ',
+          description: 'Oʻzbekistonda davlat xaridlari sohasidagi soʻnggi yangiliklar, tahlillar va voqealar. Qonunchilik, tekshiruvlar, rasmiy xabarlar.',
+        },
+        contacts: {
+          title: 'AUGZ bilan bogʻlanish — manzil va telefon',
+          description: "AUGZ bilan bogʻlaning: telefon +998 55 503 12 21, email info{'@'}augz.uz. Ofis: Toshkent, Mirobod tumani, Nukus koʻchasi, 89. Du–Ju 9:00–18:00.",
+        },
+        markets: {
+          title: 'Oʻzbekiston savdo maydonchalari — AUGZ',
+          description: 'Oʻzbekistondagi davlat va korporativ xarid platformalarining toʻliq katalogi: rasmiy havolalar, tavsiflar va roʻyxatdan oʻtish qoʻllanmasi.',
+        },
+        membership: {
+          title: 'AUGZ aʼzoligi — assotsiatsiyaga qoʻshilish',
+          description: 'AUGZ aʼzosi boʻling: yuridik yordam, tahlil, oʻqitish va davlat xaridlarida manfaatlaringiz himoyasi. Arizani onlayn topshiring.',
+        },
+        tenderzone: {
+          title: 'TenderZone — tender ishtirokchilari platformasi',
+          description: 'TenderZone (AUGZ): tender arizalarini tayyorlash uchun AI-yordamchi, maydonchalar monitoringi, gʻoliblar tahlili va Telegram xabarnomalari.',
+        },
+        report: {
+          title: 'Xaridlardagi qonunbuzarlik haqida xabar berish',
+          description: 'AUGZ rasmiy shakli orqali davlat xaridlaridagi qonunbuzarliklar boʻyicha shikoyat yuboring. Murojaat holatini onlayn kuzatib boring.',
+        },
+      },
       nav: {
         home: 'Bosh sahifa',
         about: 'Biz haqimizda',
@@ -1007,6 +1085,45 @@ export default defineI18nConfig(() => ({
         ru: 'RU',
         uz: 'UZ',
         en: 'EN',
+      },
+      meta: {
+        home: {
+          title: 'AUGZ - Tenders, Auctions and Public Procurement in Uzbekistan',
+          description: 'All about public procurement, tenders and auctions in Uzbekistan. AUGZ offers qualified brokerage services, help with document preparation and support at every stage of bidding.',
+          og_image_alt: 'AUGZ — Association of Public Procurement Participants of Uzbekistan',
+        },
+        about: {
+          title: 'About AUGZ — mission and goals',
+          description: 'AUGZ is a non-profit association uniting public procurement participants in Uzbekistan. Our mission: fair tenders, business support and industry growth.',
+        },
+        services: {
+          title: 'AUGZ services — consulting and tender support',
+          description: 'Full range of services for tender participants: tender consulting, legal support, market analytics, digital solutions and corporate training.',
+        },
+        news: {
+          title: 'News and analytics — AUGZ',
+          description: 'Latest news, analytics and events in public procurement of Uzbekistan. Legislation, investigations and official statements.',
+        },
+        contacts: {
+          title: 'Contact AUGZ — address and phone',
+          description: "Contact AUGZ: phone +998 55 503 12 21, email info{'@'}augz.uz. Office: 89 Nukus St., Mirobod district, Tashkent. Mon–Fri 9:00–18:00.",
+        },
+        markets: {
+          title: 'Trading platforms of Uzbekistan — AUGZ',
+          description: 'Full catalog of state and corporate procurement platforms in Uzbekistan: official links, descriptions and registration guides.',
+        },
+        membership: {
+          title: 'AUGZ membership — join the association',
+          description: 'Become an AUGZ member: legal support, analytics, training and protection of your interests in public procurement. Apply online.',
+        },
+        tenderzone: {
+          title: 'TenderZone — platform for tender participants',
+          description: 'TenderZone by AUGZ: AI assistant for tender bids, platform monitoring, winner analytics and Telegram notifications. Try it free.',
+        },
+        report: {
+          title: 'Report a procurement violation — AUGZ',
+          description: 'File a complaint about violations in public procurement via the official AUGZ form. Track your request status online.',
+        },
       },
       nav: {
         home: 'Home',

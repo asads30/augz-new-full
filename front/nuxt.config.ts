@@ -24,7 +24,7 @@ export default defineNuxtConfig({
   },
 
   site: {
-    url: process.env.NUXT_PUBLIC_SITE_URL ?? 'https://augz.uz',
+    url: process.env.NUXT_PUBLIC_SITE_URL ?? 'https://dxu.uz',
     name: 'АУГЗ — Ассоциация участников государственных закупок',
     description: 'Новости, аналитика и события в сфере государственных закупок Узбекистана',
     defaultLocale: 'ru',
@@ -43,7 +43,7 @@ export default defineNuxtConfig({
     public: {
       yandexMapsApiKey: process.env.NUXT_PUBLIC_YANDEX_MAPS_API_KEY ?? '',
       apiBase: process.env.NUXT_PUBLIC_API_BASE ?? 'http://localhost:8000/api',
-      siteUrl: process.env.NUXT_PUBLIC_SITE_URL ?? 'https://augz.uz',
+      siteUrl: process.env.NUXT_PUBLIC_SITE_URL ?? 'https://dxu.uz',
     },
   },
 
@@ -51,6 +51,7 @@ export default defineNuxtConfig({
   app: {
     head: {
       link: [
+        { rel: 'icon', type: 'image/svg+xml', href: '/favicon.svg' },
         { rel: 'icon', type: 'image/x-icon', href: '/favicon.ico' },
         { rel: 'icon', type: 'image/png', sizes: '16x16', href: '/favicon-16x16.png' },
         { rel: 'icon', type: 'image/png', sizes: '32x32', href: '/favicon-32x32.png' },

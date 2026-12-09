@@ -305,16 +305,15 @@ const hoursLabel = useHoursLabel()
 const localePath  = useLocalePath()
 
 useSeoMeta({
-  title: 'Контакты — АУГЗ',
-  description: 'Свяжитесь с АУГЗ: телефон +998 55 503 12 21, email info@augz.uz. Офис: г. Ташкент, Мирабадский район, ул. Нукуса, 89. Пн–Пт с 9:00 до 18:00.',
-  ogTitle: 'Контакты — АУГЗ',
-  ogDescription: 'Телефон: +998 55 503 12 21 · Email: info@augz.uz · Ташкент, ул. Нукуса, 89',
+  title: () => t('meta.contacts.title'),
+  description: () => t('meta.contacts.description'),
+  ogTitle: () => t('meta.contacts.title'),
+  ogDescription: () => t('meta.contacts.description'),
   ogImage: '/og-default.jpg',
-  ogUrl: 'https://augz.uz/contacts',
   ogType: 'website',
   twitterCard: 'summary_large_image',
-  twitterTitle: 'Контакты — АУГЗ',
-  twitterDescription: 'Телефон: +998 55 503 12 21 · Email: info@augz.uz · Ташкент, ул. Нукуса, 89',
+  twitterTitle: () => t('meta.contacts.title'),
+  twitterDescription: () => t('meta.contacts.description'),
 })
 
 // CMS content for translatable UI strings
