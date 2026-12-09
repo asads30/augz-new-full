@@ -31,7 +31,7 @@
             <span>Итого</span><span class="tabular-nums">{{ shopSum(o.total) }}</span>
           </div>
           <p class="mt-2 text-xs text-gray-400">
-            Оплата: {{ o.paid_at ? `${o.provider === 'payme' ? 'Payme' : 'Click'} · ${shopDate(o.paid_at)}` : 'не оплачен' }}
+            Оплата: {{ o.paid_at ? `${shopProvider(o.provider)} · ${shopDate(o.paid_at)}` : 'не оплачен' }}
             · Создан {{ shopDate(o.created_at) }} · Язык {{ o.locale.toUpperCase() }} · {{ o.source === 'manager' ? 'создан менеджером' : 'с сайта' }}
           </p>
         </section>
@@ -120,7 +120,18 @@
             @update:model-value="(v: any) => act(() => apiFetch(`/admin/shop/orders/${id}`, { method: 'PATCH', body: { manager_id: v ?? null } }), 'Назначен')" />
         </section>
 
-        <section v-if="o.status === 'unpaid'" class="bg-white dark:bg-gray-900 rounded-2xl border border-gray-200 dark:border-gray-800 p-5">
+        <section v-if="o.status === 'unpaid'" class="bg-white dark:bg-gray-900 rounded-2xl border-2 border-primary-500/40 p-5">
+          <h2 class="mb-3 text-xs font-bold uppercase tracking-wide text-gray-400">{{ mode === 'request' ? 'Заявка — позвоните клиенту' : 'Оплата' }}</h2>
+          <a :href="`tel:${o.phone}`" class="mb-3 flex items-center gap-2 text-lg font-bold text-primary-600"><UIcon name="i-lucide-phone" class="w-5 h-5" /> {{ shopPhone(o.phone) }}</a>
+          <p class="mb-3 text-xs text-gray-400">
+            {{ mode === 'request'
+              ? 'Подтвердите состав, примите оплату (перевод, наличные, терминал) и нажмите кнопку. PDF-ссылки выдадутся автоматически, для печатных — внесите адрес.'
+              : 'Если клиент оплатил не через Click/Payme, а менеджеру — отметьте вручную.' }}
+          </p>
+          <UButton block color="success" icon="i-lucide-badge-check" @click="markPaid">Оплата получена</UButton>
+        </section>
+
+        <section v-if="o.status === 'unpaid' && mode === 'online'" class="bg-white dark:bg-gray-900 rounded-2xl border border-gray-200 dark:border-gray-800 p-5">
           <h2 class="mb-3 text-xs font-bold uppercase tracking-wide text-gray-400">Ссылка на оплату (QR)</h2>
           <p class="mb-2 text-xs text-gray-400">Отправьте клиенту — на странице QR-коды Click и Payme. Действует до {{ shopDate(o.expires_at) }}.</p>
           <div class="flex gap-2">
@@ -151,7 +162,7 @@
           <h2 class="mb-3 text-xs font-bold uppercase tracking-wide text-gray-400">Отмена</h2>
           <UButton v-if="!o.paid_at" color="error" variant="outline" block @click="cancelUnpaid">Отменить заказ</UButton>
           <template v-else-if="role === 'admin'">
-            <p class="mb-2 text-xs text-gray-400">{{ o.provider === 'click' ? 'Click: возврат через API.' : 'Payme: верните деньги в кабинете Payme Business — статус обновится сам, либо отметьте «возврат вручную».' }}</p>
+            <p class="mb-2 text-xs text-gray-400">{{ o.provider === 'click' ? 'Click: возврат через API.' : o.provider === 'manual' ? 'Оплата принята менеджером — верните деньги тем же способом и отметьте «возврат вручную».' : 'Payme: верните деньги в кабинете Payme Business — статус обновится сам, либо отметьте «возврат вручную».' }}</p>
             <div class="grid gap-2">
               <UButton v-if="o.provider === 'click'" color="error" variant="outline" block @click="refund(false)">Отменить с возвратом (Click API)</UButton>
               <UButton color="error" variant="outline" block @click="refund(true)">Отменить, возврат вручную</UButton>
@@ -175,6 +186,7 @@ const route = useRoute()
 const id = route.params.id as string
 const { apiFetch } = useApi()
 const role = useShopRole()
+const mode = useShopPaymentMode()
 
 const ACTION: Record<string, string> = {
   created: 'Заказ создан', paid: 'Оплачен', status: 'Статус', edit: 'Изменение', comment: 'Комментарий', taken: 'Взял в работу',
@@ -217,6 +229,10 @@ const setStatus = (status: string, reason?: string) => apiFetch(`/admin/shop/ord
 function cancelUnpaid() {
   const r = prompt('Причина отмены')
   if (r !== null) act(() => setStatus('cancelled', r), 'Отменён')
+}
+function markPaid() {
+  if (!o.value || !confirm(`Отметить заказ №${id} оплаченным на ${shopSum(o.value.total)}?`)) return
+  act(() => apiFetch(`/admin/shop/orders/${id}/paid`, { method: 'POST' }), 'Оплата отмечена')
 }
 function refund(manual: boolean) {
   const r = prompt('Причина отмены (увидит клиент)')

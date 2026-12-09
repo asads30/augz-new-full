@@ -11,6 +11,12 @@ return [
     // админка (ссылка «Открыть в админке» из Telegram)
     'admin_url' => env('SHOP_ADMIN_URL', 'http://localhost:4000'),
 
+    // режим оформления:
+    //   request — заявка: клиент оставляет телефон, менеджер звонит и принимает оплату,
+    //             затем в админке отмечает «Оплата получена» (QR Click/Payme не показываются);
+    //   online  — оплата Click / Payme по QR прямо на сайте (нужны ключи мерчантов ниже).
+    'payment_mode' => env('SHOP_PAYMENT_MODE', 'request') === 'online' ? 'online' : 'request',
+
     // имитация оплаты — только при разработке; при APP_ENV=production всегда выключена
     'fake_pay' => env('SHOP_FAKE_PAY', false) && env('APP_ENV') !== 'production',
 

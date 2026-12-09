@@ -13,7 +13,7 @@
           <h1 class="text-3xl md:text-4xl font-black uppercase tracking-tight">{{ t('shop.nav') }}</h1>
           <span class="pb-1 text-sm text-gray-400 tabular-nums">{{ t('shop.items_count', { n: products.length }) }}</span>
         </div>
-        <p class="-mt-3 mb-6 max-w-2xl text-sm leading-relaxed text-gray-500">{{ t('shop.subtitle') }}</p>
+        <p class="-mt-3 mb-6 max-w-2xl text-sm leading-relaxed text-gray-500">{{ t(mode === 'online' ? 'shop.subtitle' : 'shop.subtitle_req') }}</p>
         <div v-if="pending" class="py-20 flex justify-center">
           <Icon name="heroicons:arrow-path" class="w-5 h-5 animate-spin text-gray-300" />
         </div>
@@ -70,7 +70,11 @@ const { data: settings } = await useAsyncData('shop-settings', () => $fetch<Shop
 const products = computed(() => productsData.value?.data ?? [])
 // акции — в общее состояние для корзины и окна товара
 const shopPromo = useShopPromo()
-watch(settings, v => (shopPromo.value = v?.promo ?? null), { immediate: true })
+const mode = useShopMode()
+watch(settings, (v) => {
+  shopPromo.value = v?.promo ?? null
+  mode.value = v?.payment_mode === 'online' ? 'online' : 'request'
+}, { immediate: true })
 // комплекты, у которых все товары есть в каталоге
 const bundles = computed(() => (settings.value?.promo?.bundles ?? []).filter(b => b.items.every(it => products.value.some(p => p.slug === it.slug))))
 
@@ -97,11 +101,11 @@ onMounted(() => {
 const path = computed(() => (locale.value === 'ru' ? '/shop' : `/${locale.value}/shop`))
 useSeoMeta({
   title: () => t('shop.seo_title'),
-  description: () => t('shop.seo_desc'),
+  description: () => t(mode.value === 'online' ? 'shop.seo_desc' : 'shop.seo_desc_req'),
   ogType: 'website',
   ogSiteName: 'АУГЗ',
   ogTitle: () => t('shop.seo_title'),
-  ogDescription: () => t('shop.seo_desc'),
+  ogDescription: () => t(mode.value === 'online' ? 'shop.seo_desc' : 'shop.seo_desc_req'),
   ogImage: () => products.value[0]?.images[0] ?? `${siteUrl}/og-default.jpeg`,
 })
 useHead(() => ({

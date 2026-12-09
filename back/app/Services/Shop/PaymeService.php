@@ -95,6 +95,11 @@ class PaymeService
     private static function mCheckPerformTransaction(array $p): array
     {
         $order = self::checkPerform($p);
+        // чек (фискализация) отдаём, только если у всех позиций есть ИКПУ и код упаковки:
+        // позиции с пустым code Payme отклоняет
+        if ($order->items->contains(fn ($i) => ! $i->ikpu || ! $i->package_code)) {
+            return ['allow' => true];
+        }
         return [
             'allow'  => true,
             'detail' => [

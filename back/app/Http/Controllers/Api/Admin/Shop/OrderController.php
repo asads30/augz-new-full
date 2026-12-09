@@ -76,6 +76,14 @@ class OrderController extends Controller
         return response()->json(OrderService::setStatus($order, $d['status'], $this->actor($r), $extra));
     }
 
+    /** Режим заявок: менеджер принял оплату (перевод, наличные, терминал) и отмечает заказ оплаченным. */
+    public function markPaid(Request $r, Order $order): JsonResponse
+    {
+        if ($order->status !== 'unpaid') throw new ShopException('not_unpaid');
+        OrderService::markPaid($order->id, 'manual', $this->actor($r));
+        return response()->json($order->fresh());
+    }
+
     public function refund(Request $r, Order $order): JsonResponse
     {
         ProductController::adminOnly($r);

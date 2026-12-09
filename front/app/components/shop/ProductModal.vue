@@ -27,7 +27,7 @@
         <div class="mt-6">
           <ShopVariantPicker :product="product" :sel="sel" big />
         </div>
-        <p v-if="sel.variant.value.format === 'digital'" class="mt-3 text-xs leading-snug text-gray-400">{{ t('shop.pdf_note') }}</p>
+        <p v-if="sel.variant.value.format === 'digital'" class="mt-3 text-xs leading-snug text-gray-400">{{ t(mode === 'online' ? 'shop.pdf_note' : 'shop.pdf_note_req') }}</p>
         <!-- акции: опт и PDF к печатной -->
         <div v-if="promo && (tierHint || pdfHint)" class="mt-4 grid gap-1.5">
           <p v-if="tierHint" class="inline-flex items-center gap-2 text-xs font-semibold text-green-700"><Icon name="heroicons:tag" class="w-4 h-4" /> {{ tierHint }}</p>
@@ -57,6 +57,7 @@ const sel = useVariantSelection(props.product)
 const picked = ref<string | null>(null)
 const { qty } = useCardQty(sel.variant)
 const shopPromo = useShopPromo()
+const mode = useShopMode()
 const promo = computed(() => shopPromo.value)
 const tierHint = computed(() => {
   const tiers = [...(promo.value?.wholesale_tiers ?? [])].sort((a, b) => a.min - b.min)

@@ -31,9 +31,21 @@ export function variantName(v: { format: string; language?: string | null; label
 /** Роль текущего пользователя: admin — всё, manager — только заказы. */
 export function useShopRole() {
   const role = useState<string | null>('shop_role', () => null)
+  const mode = useState<'online' | 'request' | null>('shop_payment_mode', () => null)
   const { apiFetch } = useApi()
   if (role.value === null && import.meta.client) {
-    apiFetch<{ role: string }>('/admin/shop/me').then(r => (role.value = r.role)).catch(() => (role.value = 'admin'))
+    apiFetch<{ role: string; payment_mode: 'online' | 'request' }>('/admin/shop/me')
+      .then((r) => { role.value = r.role; mode.value = r.payment_mode })
+      .catch(() => (role.value = 'admin'))
   }
   return computed(() => role.value ?? 'admin')
 }
+
+/** Режим оформления на сайте (SHOP_PAYMENT_MODE): request — заявки, online — Click/Payme. */
+export function useShopPaymentMode() {
+  useShopRole()
+  const mode = useState<'online' | 'request' | null>('shop_payment_mode', () => null)
+  return computed(() => mode.value ?? 'request')
+}
+
+export const shopProvider = (p?: string | null) => ({ click: 'Click', payme: 'Payme', manual: 'менеджеру (вручную)' } as Record<string, string>)[p ?? ''] ?? '—'

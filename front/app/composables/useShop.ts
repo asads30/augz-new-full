@@ -63,6 +63,8 @@ export interface ShopSettings {
   offer_text: L10n
   is_working_time: boolean
   bot_username: string
+  /** request — заявка, менеджер перезванивает; online — оплата Click/Payme по QR */
+  payment_mode?: 'online' | 'request'
 }
 
 export interface CartLine { variantId: number; productId: number; qty: number }
@@ -239,3 +241,5 @@ export function useCardQty(variant: Ref<ShopVariant> | ComputedRef<ShopVariant>)
 
 /** Настройки акций для корзины и окна товара (useNuxtData не подходит: на сайте включён purgeCachedData). */
 export const useShopPromo = () => useState<ShopPromo | null>('shop-promo', () => null)
+/** Режим оформления с бэкенда (SHOP_PAYMENT_MODE). Пока онлайн-оплата не подключена — заявка. */
+export const useShopMode = () => useState<'online' | 'request'>('shop-mode', () => 'request')

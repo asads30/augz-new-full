@@ -74,6 +74,7 @@ class ShopController extends Controller
             'offer_text'      => $s['offer_text'],
             'is_working_time' => ShopSettings::isWorkingTime(),
             'bot_username'    => config('shop.telegram.username'),
+            'payment_mode'    => config('shop.payment_mode'),
             'promo'           => [
                 'pdf_with_print_percent' => (int) $s['pdf_with_print_percent'],
                 'wholesale_tiers'        => $s['wholesale_tiers'],
@@ -100,8 +101,14 @@ class ShopController extends Controller
         if (Order::where('phone', $phone)->where('status', 'unpaid')->where('created_at', '>', now()->subHour())->count() >= 6) {
             throw new ShopException('too_many_orders', 429);
         }
-        $order = OrderService::create($d['lines'], $phone, $d['locale'] ?? 'ru', ['utm' => $d['utm'] ?? null, 'referrer' => $d['referrer'] ?? null]);
-        return response()->json(['token' => $order->token], 201);
+        $request = config('shop.payment_mode') === 'request';
+        $order = OrderService::create($d['lines'], $phone, $d['locale'] ?? 'ru', [
+            'utm' => $d['utm'] ?? null, 'referrer' => $d['referrer'] ?? null,
+            // заявка не «сгорает» через 30 минут, как QR: менеджер может перезвонить позже
+            'ttl_minutes' => $request ? 30 * 24 * 60 : null,
+        ]);
+        if ($request) OrderService::notify(fn (ShopBot $b) => $b->onNewRequest($order));
+        return response()->json(['token' => $order->token, 'mode' => config('shop.payment_mode')], 201);
     }
 
     private function find(string $token): Order
@@ -112,6 +119,7 @@ class ShopController extends Controller
     public function show(string $token): JsonResponse
     {
         $o = $this->find($token);
+        $online = config('shop.payment_mode') === 'online';
         $expired = $o->isExpired();
         $downloads = $o->paid_at && $o->status !== 'cancelled'
             ? DownloadLink::where('order_id', $o->id)->where('revoked', false)->orderBy('id')->get()
@@ -119,6 +127,7 @@ class ShopController extends Controller
         $bot = config('shop.telegram.username');
         return response()->json([
             'number'                 => $o->id,
+            'mode'                   => config('shop.payment_mode'),
             'status'                 => $o->status,
             'paid'                   => (bool) $o->paid_at,
             'expired'                => $expired,
@@ -130,7 +139,7 @@ class ShopController extends Controller
             'delivery_data_received' => (bool) $o->delivery_data_at,
             'items'                  => $o->items->map(fn ($i) => ['title' => $i->title, 'variant' => $i->variant_label, 'price' => $i->price, 'price_original' => $i->price_original, 'discount_note' => $i->discount_note, 'qty' => $i->qty, 'is_digital' => $i->is_digital]),
             'savings'                => (int) $o->items->sum(fn ($i) => (($i->price_original ?? $i->price) - $i->price) * $i->qty),
-            'pay'                    => $o->status === 'unpaid' && ! $expired ? ['click' => PayUrls::click($o), 'payme' => PayUrls::payme($o)] : null,
+            'pay'                    => $online && $o->status === 'unpaid' && ! $expired ? ['click' => PayUrls::click($o), 'payme' => PayUrls::payme($o)] : null,
             'bot_link'               => $bot ? "https://t.me/{$bot}?start={$o->token}" : null,
             'downloads'              => $downloads->map(fn ($l) => [
                 'title'      => $l->title,
@@ -138,7 +147,7 @@ class ShopController extends Controller
                 'expires_at' => $l->expires_at->toIso8601String(),
                 'left'       => max(0, $l->max_downloads - $l->downloads),
             ]),
-            'fake_pay'               => config('shop.fake_pay') && $o->status === 'unpaid',
+            'fake_pay'               => $online && config('shop.fake_pay') && $o->status === 'unpaid',
         ]);
     }
 
@@ -152,7 +161,7 @@ class ShopController extends Controller
     public function qr(string $token, string $provider)
     {
         $o = $this->find($token);
-        if ($o->status !== 'unpaid' || ! in_array($provider, ['click', 'payme'], true)) throw new ShopException('not_found', 404);
+        if (config('shop.payment_mode') !== 'online' || $o->status !== 'unpaid' || ! in_array($provider, ['click', 'payme'], true)) throw new ShopException('not_found', 404);
         $url = $provider === 'click' ? PayUrls::click($o) : PayUrls::payme($o);
         return response(QrService::svg($url), 200, ['Content-Type' => 'image/svg+xml', 'Cache-Control' => 'no-store']);
     }

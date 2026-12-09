@@ -399,7 +399,7 @@ class ShopBot
         OrderService::log($order->id, 'client', 'bot_opened');
 
         $this->say($chatId, $this->t($loc, 'orderPaid', [
-            'n' => $order->id, 'provider' => $order->provider === 'payme' ? 'Payme' : 'Click',
+            'n' => $order->id, 'provider' => match ($order->provider) { 'payme' => 'Payme', 'click' => 'Click', default => 'DXU' },
             'items' => $this->itemsText($order), 'total' => Phone::sum($order->total, $loc),
         ]), ['reply_markup' => $this->inlineKb([[$this->btn($this->t($loc, 'btnLang'), 'lang')]])]);
 
@@ -519,7 +519,7 @@ class ShopBot
         $admin = rtrim(config('shop.admin_url'), '/')."/shop/orders/{$o->id}";
         $l = [
             "🧾 <b>Заказ №{$o->id}</b> · ".self::STATUS_RU[$o->status],
-            '💳 Оплачено '.($o->provider === 'payme' ? 'Payme' : 'Click').' · '.Phone::sum($o->total),
+            '💳 Оплачено '.(match ($o->provider) { 'payme' => 'Payme', 'click' => 'Click', default => 'менеджеру' }).' · '.Phone::sum($o->total),
             '',
             self::esc($this->itemsText($o)),
             '',
@@ -604,6 +604,22 @@ class ShopBot
         $bot = config('shop.telegram.username');
         $this->say($this->group(),
             "⚠️ <b>Оплачен, данных нет</b> · заказ №{$o->id}\n".self::esc($this->itemsText($o))."\n\n📞 ".Phone::format($o->phone)." — позвоните и пришлите ссылку на бот:\nhttps://t.me/{$bot}?start={$o->token}",
+            ['parse_mode' => 'HTML', 'link_preview_options' => ['is_disabled' => true]],
+        );
+    }
+
+    /** Режим заявок: новый заказ с сайта — менеджеру нужно позвонить и принять оплату. */
+    public function onNewRequest(Order $o): void
+    {
+        if (! $this->enabled() || ! $this->group()) return;
+        $o->loadMissing('items');
+        $utm = $o->utm ?? [];
+        $admin = rtrim(config('shop.admin_url'), '/')."/shop/orders/{$o->id}";
+        $this->say($this->group(),
+            "🛒 <b>Новая заявка №{$o->id}</b> · ".number_format($o->total, 0, '.', ' ')." сум\n".self::esc($this->itemsText($o))
+            ."\n\n📞 ".Phone::format($o->phone).' — позвоните и примите оплату'
+            .(! empty($utm['utm_source']) ? "\n📊 ".self::esc($utm['utm_source'].' / '.($utm['utm_campaign'] ?? '')) : '')
+            ."\n\n<a href=\"{$admin}\">Открыть в админке</a>",
             ['parse_mode' => 'HTML', 'link_preview_options' => ['is_disabled' => true]],
         );
     }

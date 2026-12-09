@@ -223,6 +223,7 @@ Route::middleware('auth:sanctum')->prefix('admin/shop')->group(function () {
     Route::patch('/orders/{order}', [ShopOrderController::class, 'update']);
     Route::post('/orders/{order}/status', [ShopOrderController::class, 'setStatus']);
     Route::post('/orders/{order}/refund', [ShopOrderController::class, 'refund']);
+    Route::post('/orders/{order}/paid', [ShopOrderController::class, 'markPaid']);
     Route::post('/orders/{order}/comment', [ShopOrderController::class, 'comment']);
     Route::post('/orders/{order}/downloads', [ShopOrderController::class, 'reissueDownloads']);
 

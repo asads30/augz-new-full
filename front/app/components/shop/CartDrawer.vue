@@ -92,7 +92,7 @@
           @input="phone = maskUzPhone(($event.target as HTMLInputElement).value)"
           @focus="phone.length < 5 && (phone = '+998 ')"
         />
-        <p class="mt-1.5 text-xs text-gray-400">{{ t('shop.phone_hint') }}</p>
+        <p class="mt-1.5 text-xs text-gray-400">{{ t(mode === 'online' ? 'shop.phone_hint' : 'shop.phone_hint_req') }}</p>
 
         <label class="mt-5 flex cursor-pointer gap-3 text-xs leading-snug text-gray-600">
           <input v-model="consent" type="checkbox" class="mt-0.5 w-5 h-5 shrink-0 accent-[#D1832C]" />
@@ -103,7 +103,7 @@
 
         <div class="mt-auto pt-6">
           <button type="submit" :disabled="!consent || busy" class="h-12 w-full inline-flex items-center justify-center gap-2 rounded-full bg-(--theme-color) font-semibold text-white hover:opacity-90 disabled:opacity-40 cursor-pointer">
-            {{ busy ? '…' : t('shop.to_pay') }} <Icon v-if="!busy" name="heroicons:arrow-right" class="w-4 h-4" />
+            {{ busy ? '…' : t(mode === 'online' ? 'shop.to_pay' : 'shop.to_request') }} <Icon v-if="!busy" name="heroicons:arrow-right" class="w-4 h-4" />
           </button>
         </div>
       </form>
@@ -157,6 +157,7 @@ const notesOf = (variantId: number) => [...new Set((quote.value?.items ?? []).fi
 
 // «Добавьте PDF этой книги за полцены», если в корзине печатная без PDF
 const shopPromo = useShopPromo()
+const mode = useShopMode()
 const pdfUpsells = computed(() => {
   const p = shopPromo.value?.pdf_with_print_percent ?? 0
   if (!p) return []
@@ -202,7 +203,9 @@ async function submit() {
       body: { lines: lines.value.map(l => ({ variant_id: l.variantId, qty: l.qty })), phone: phone.value, consent: true, locale: locale.value, utm, referrer },
     })
     localStorage.setItem('dxu_phone', phone.value)
-    ecom('add_payment_info', items())
+    // в режиме заявок это ещё не оплата — для аналитики отдельное событие
+    if (mode.value === 'online') ecom('add_payment_info', items())
+    else track('shop_request', { value: total.value })
     open.value = false
     await navigateTo(localePath(`/shop/pay/${res.token}`))
   } catch (e: any) {

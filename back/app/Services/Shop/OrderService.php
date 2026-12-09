@@ -64,14 +64,17 @@ class OrderService
         return $order;
     }
 
-    /** Только из серверных обработчиков Click/Payme. Идемпотентно: повтор ничего не меняет. */
-    public static function markPaid(int $orderId, string $provider): bool
+    /**
+     * Из серверных обработчиков Click/Payme, а в режиме заявок — менеджер вручную (provider = manual).
+     * Идемпотентно: повтор ничего не меняет.
+     */
+    public static function markPaid(int $orderId, string $provider, ?string $actor = null): bool
     {
         $changed = Order::where('id', $orderId)->where('status', 'unpaid')
             ->update(['status' => 'paid_awaiting_data', 'provider' => $provider, 'paid_at' => now()]);
         if (! $changed) return false;
 
-        self::log($orderId, $provider, 'paid');
+        self::log($orderId, $actor ?? $provider, 'paid', $actor ? ['provider' => $provider] : null);
         $order = Order::findOrFail($orderId);
         if ($order->has_digital) self::issueDownloads($order);
         if (! $order->has_physical) self::setStatus($order, 'completed', 'system');
@@ -118,7 +121,9 @@ class OrderService
     /** «Оплачен, данных нет» — вызывается планировщиком раз в минуту. */
     public static function checkMissingData(): int
     {
+        // оплату, принятую менеджером вручную, не трогаем: адрес он вносит сам по телефону
         $list = Order::where('status', 'paid_awaiting_data')->where('has_physical', true)
+            ->where(fn ($q) => $q->whereNull('provider')->orWhere('provider', '!=', 'manual'))
             ->whereNull('missing_data_alert_at')
             ->where('paid_at', '<', now()->subMinutes(ShopSettings::get('missing_data_alert_minutes')))
             ->get();

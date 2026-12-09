@@ -5,9 +5,9 @@
         <nav class="flex items-center gap-2 text-xs text-white/50 mb-4">
           <NuxtLink :to="localePath('/')" class="hover:text-white">{{ t('nav.home') }}</NuxtLink><span>/</span>
           <NuxtLink :to="localePath('/shop')" class="hover:text-white">{{ t('shop.nav') }}</NuxtLink><span>/</span>
-          <span class="text-white/80">{{ t('shop.pay_badge') }}</span>
+          <span class="text-white/80">{{ badge }}</span>
         </nav>
-        <span class="text-[10px] font-bold uppercase tracking-widest text-(--theme-color) mb-2 block">{{ t('shop.pay_badge') }}</span>
+        <span class="text-[10px] font-bold uppercase tracking-widest text-(--theme-color) mb-2 block">{{ badge }}</span>
         <h1 v-if="o" class="text-3xl sm:text-5xl font-black uppercase tracking-tight text-white">{{ t('shop.order_n', { n: o.number }) }}</h1>
       </div>
     </section>
@@ -25,11 +25,11 @@
         <div v-else-if="o.paid" class="rounded-3xl bg-white border border-gray-100 p-6 md:p-10">
           <div class="flex items-center gap-3">
             <span class="grid w-12 h-12 place-items-center rounded-full bg-(--theme-color) text-white shadow-[0_8px_24px_-8px_#D1832C]"><Icon name="heroicons:check" class="w-6 h-6" /></span>
-            <span class="text-xs font-bold uppercase tracking-widest text-(--theme-color)">{{ o.provider === 'payme' ? 'Payme' : 'Click' }} · {{ money(o.total) }}</span>
+            <span class="text-xs font-bold uppercase tracking-widest text-(--theme-color)"><template v-if="o.provider === 'payme' || o.provider === 'click'">{{ o.provider === 'payme' ? 'Payme' : 'Click' }} · </template>{{ money(o.total) }}</span>
           </div>
           <h2 class="mt-5 text-3xl md:text-5xl font-black uppercase leading-[1.05] tracking-tight">{{ t('shop.paid_title', { n: o.number }) }}</h2>
           <p class="mt-4 max-w-xl text-gray-600 leading-relaxed">
-            {{ o.has_physical ? (o.delivery_data_received ? t('shop.delivery_received') : t('shop.paid_lead_physical')) : t('shop.paid_lead_digital') }}
+            {{ o.has_physical ? (o.delivery_data_received ? t('shop.delivery_received') : o.provider === 'manual' ? t('shop.paid_lead_manual') : t('shop.paid_lead_physical')) : t('shop.paid_lead_digital') }}
           </p>
 
           <div v-if="o.has_physical && !o.delivery_data_received && o.bot_link" class="mt-8">
@@ -59,7 +59,15 @@
 
         <!-- Ожидание оплаты -->
         <div v-else class="grid gap-5 lg:grid-cols-[1fr_320px]">
-          <div>
+          <!-- Режим заявок: оплаты на сайте нет, менеджер перезвонит -->
+          <div v-if="o.mode === 'request'" class="rounded-3xl bg-white border border-gray-100 p-6 md:p-10">
+            <span class="grid w-12 h-12 place-items-center rounded-full bg-(--theme-color) text-white shadow-[0_8px_24px_-8px_#D1832C]"><Icon name="heroicons:phone-arrow-down-left" class="w-6 h-6" /></span>
+            <h2 class="mt-5 text-3xl md:text-4xl font-black uppercase leading-[1.05] tracking-tight">{{ t('shop.request_title', { n: o.number }) }}</h2>
+            <p class="mt-4 max-w-xl text-gray-600 leading-relaxed">{{ t('shop.request_lead') }}</p>
+            <p v-if="o.has_digital" class="mt-3 max-w-xl text-sm text-gray-500 leading-relaxed">{{ t('shop.request_lead_digital') }}</p>
+          </div>
+
+          <div v-else>
             <div class="mb-4 flex flex-wrap items-center gap-3">
               <span v-if="!expired" class="inline-flex items-center gap-2 rounded-full bg-white px-3 py-1.5 text-xs font-semibold ring-1 ring-gray-100 tabular-nums">
                 <Icon name="heroicons:clock" class="w-4 h-4 text-(--theme-color)" /> {{ t('shop.expires_in') }} {{ mm }}:{{ ss }}
@@ -155,7 +163,8 @@ interface OrderView {
   expired: boolean
   expires_at: string
   total: number
-  provider: 'click' | 'payme' | null
+  provider: 'click' | 'payme' | 'manual' | null
+  mode: 'online' | 'request'
   has_physical: boolean
   has_digital: boolean
   delivery_data_received: boolean
@@ -174,7 +183,6 @@ const localePath = useLocalePath()
 const money = useShopMoney()
 const { base } = useShopApi()
 
-useSeoMeta({ title: () => t('shop.pay_badge'), robots: 'noindex, nofollow' })
 
 const { data, refresh } = await useAsyncData(`shop-order-${token}`, () =>
   $fetch<OrderView>(`${base}/orders/${token}`).catch(() => null),
@@ -182,6 +190,8 @@ const { data, refresh } = await useAsyncData(`shop-order-${token}`, () =>
 const { data: settings } = await useAsyncData('shop-settings', () => $fetch<ShopSettings>(`${base}/settings`))
 const o = computed(() => data.value)
 const phones = computed(() => settings.value?.phones ?? [])
+const badge = computed(() => t(o.value?.mode === 'request' && !o.value.paid ? 'shop.request_badge' : 'shop.pay_badge'))
+useSeoMeta({ title: () => badge.value, robots: 'noindex, nofollow' })
 
 const now = ref(Date.now())
 const mobile = ref(false)
@@ -254,7 +264,7 @@ function goBot() {
 
 // мобильный: автопереход в бот через 3 с (один раз)
 function autoRedirect(cur: OrderView) {
-  if (!cur.has_physical || cur.delivery_data_received || !mobile.value || !cur.bot_link) return
+  if (!cur.has_physical || cur.delivery_data_received || !mobile.value || !cur.bot_link || cur.provider === 'manual') return
   if (sessionStorage.getItem(`dxu_redirected_${token}`)) return
   sessionStorage.setItem(`dxu_redirected_${token}`, '1')
   redirectIn.value = 3

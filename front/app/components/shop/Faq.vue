@@ -19,6 +19,8 @@
 // Видимые ответы на частые вопросы + разметка FAQPage: их цитируют ИИ-ассистенты и показывает поиск.
 const { locale } = useI18n()
 const promo = useShopPromo()
+// режим заявок: оплата через менеджера, без QR на сайте
+const req = computed(() => useShopMode().value === 'request')
 
 const pdf = computed(() => promo.value?.pdf_with_print_percent ?? 50)
 const tiers = computed(() => [...(promo.value?.wholesale_tiers ?? [{ min: 10, percent: 10 }, { min: 30, percent: 15 }])].sort((a, b) => a.min - b.min))
@@ -30,9 +32,9 @@ const data = computed(() => ({
   ru: {
     title: 'Вопросы и ответы',
     faq: [
-      { q: 'Как оплатить заказ?', a: 'Только онлайн через Click или Payme: на компьютере отсканируйте QR-код в приложении банка, на телефоне нажмите кнопку «Оплатить в Click» или «Оплатить в Payme». Наличными при получении оплатить нельзя.' },
-      { q: 'Когда я получу электронную книгу (PDF)?', a: 'Сразу после оплаты: кнопка «Скачать» появится на странице заказа, ссылка также придёт в Telegram-бот. Ссылка личная: действует 7 дней и до 5 скачиваний, на каждой странице PDF — водяной знак с номером заказа.' },
-      { q: 'Как доставляют печатные книги и мерч?', a: 'После оплаты вы указываете в Telegram-боте локацию и телефон. По Ташкенту доставляет Яндекс Доставка, в регионы — CDEK Express или BTS, также доступен самовывоз из офиса на ул. Нукуса, 89. Доставка оплачивается отдельно по тарифу службы.' },
+      { q: 'Как оплатить заказ?', a: req.value ? 'Оформите заявку на сайте: менеджер перезвонит в рабочее время, подтвердит состав заказа и подскажет удобный способ оплаты.' : 'Только онлайн через Click или Payme: на компьютере отсканируйте QR-код в приложении банка, на телефоне нажмите кнопку «Оплатить в Click» или «Оплатить в Payme». Наличными при получении оплатить нельзя.' },
+      { q: 'Когда я получу электронную книгу (PDF)?', a: (req.value ? 'Как только менеджер подтвердит оплату: кнопка «Скачать» появится на странице заказа.' : 'Сразу после оплаты: кнопка «Скачать» появится на странице заказа, ссылка также придёт в Telegram-бот.') + ' Ссылка личная: действует 7 дней и до 5 скачиваний, на каждой странице PDF — водяной знак с номером заказа.' },
+      { q: 'Как доставляют печатные книги и мерч?', a: (req.value ? 'Адрес доставки менеджер уточнит по телефону.' : 'После оплаты вы указываете в Telegram-боте локацию и телефон.') + ' По Ташкенту доставляет Яндекс Доставка, в регионы — CDEK Express или BTS, также доступен самовывоз из офиса на ул. Нукуса, 89. Доставка оплачивается отдельно по тарифу службы.' },
       { q: 'Есть ли скидки при покупке нескольких товаров?', a: `Да: комплекты (книги, поло, кружка) — со скидкой до 15%; PDF книги к её печатной версии — минус ${pdf.value}%; опт на одну позицию: ${tiersRu.value}. Скидки не суммируются — применяется самая выгодная.` },
       { q: 'Книги есть на узбекском языке?', a: 'Да. «Методическое пособие для заказчиков государственных закупок» и книга Камола Ниязова «Вход без приглашения. Тендеры» («Tenderchi: tizim siri») доступны на русском и узбекском, в печатном виде и в PDF.' },
       { q: 'Кто автор книги «Вход без приглашения. Тендеры»?', a: 'Камол Ниязов — практик государственных закупок с 12-летним опытом работы на УзРТСБ. Книга (464 страницы, «IJOD NASHR», 2025) объясняет, как находить тендеры, готовить заявки без ошибок и обходить коррупционные риски.' },
@@ -41,9 +43,9 @@ const data = computed(() => ({
   uz: {
     title: 'Savol va javoblar',
     faq: [
-      { q: "Buyurtma uchun qanday to'lash mumkin?", a: "Faqat onlayn — Click yoki Payme orqali: kompyuterda QR-kodni bank ilovasida skanerlang, telefonda «Click orqali to'lash» yoki «Payme orqali to'lash» tugmasini bosing. Naqd pul bilan to'lab bo'lmaydi." },
-      { q: 'Elektron kitobni (PDF) qachon olaman?', a: "To'lovdan so'ng darhol: buyurtma sahifasida «Yuklab olish» tugmasi paydo bo'ladi, havola Telegram-botga ham keladi. Havola shaxsiy: 7 kun va 5 martagacha amal qiladi, PDF'ning har bir sahifasida buyurtma raqami bilan suv belgisi bor." },
-      { q: 'Bosma kitoblar va merch qanday yetkaziladi?', a: "To'lovdan so'ng Telegram-botda lokatsiya va telefon raqamini ko'rsatasiz. Toshkent bo'ylab — Yandex Dostavka, viloyatlarga — CDEK Express yoki BTS, Nukus ko'chasi, 89-uydagi ofisdan olib ketish ham mumkin. Yetkazib berish alohida to'lanadi." },
+      { q: "Buyurtma uchun qanday to'lash mumkin?", a: req.value ? "Saytda ariza qoldiring: menejer ish vaqtida qo'ng'iroq qilib, buyurtmani tasdiqlaydi va qulay to'lov usulini aytadi." : "Faqat onlayn — Click yoki Payme orqali: kompyuterda QR-kodni bank ilovasida skanerlang, telefonda «Click orqali to'lash» yoki «Payme orqali to'lash» tugmasini bosing. Naqd pul bilan to'lab bo'lmaydi." },
+      { q: 'Elektron kitobni (PDF) qachon olaman?', a: (req.value ? "Menejer to'lovni tasdiqlashi bilan buyurtma sahifasida «Yuklab olish» tugmasi paydo bo'ladi." : "To'lovdan so'ng darhol: buyurtma sahifasida «Yuklab olish» tugmasi paydo bo'ladi, havola Telegram-botga ham keladi.") + " Havola shaxsiy: 7 kun va 5 martagacha amal qiladi, PDF'ning har bir sahifasida buyurtma raqami bilan suv belgisi bor." },
+      { q: 'Bosma kitoblar va merch qanday yetkaziladi?', a: (req.value ? "Yetkazib berish manzilini menejer telefon orqali aniqlashtiradi." : "To'lovdan so'ng Telegram-botda lokatsiya va telefon raqamini ko'rsatasiz.") + " Toshkent bo'ylab — Yandex Dostavka, viloyatlarga — CDEK Express yoki BTS, Nukus ko'chasi, 89-uydagi ofisdan olib ketish ham mumkin. Yetkazib berish alohida to'lanadi." },
       { q: "Bir nechta mahsulot olganda chegirma bormi?", a: `Ha: to'plamlar (kitoblar, polo, krujka) — 15% gacha chegirma; bosma kitob bilan uning PDF versiyasi — ${pdf.value}% arzon; bitta pozitsiya bo'yicha ulgurji: ${tiersUz.value}. Chegirmalar qo'shilmaydi — eng foydalisi qo'llanadi.` },
       { q: "Kitoblar o'zbek tilida bormi?", a: "Ha. «Davlat xaridlari buyurtmachilari uchun uslubiy qo'llanma» va Kamol Niyazovning «Tenderchi: tizim siri» kitobi o'zbek va rus tillarida, bosma va PDF ko'rinishida mavjud." },
       { q: '«Tenderchi: tizim siri» kitobining muallifi kim?', a: "Kamol Niyazov — O'zRTXB'da 12 yillik tajribaga ega davlat xaridlari amaliyotchisi. Kitob (464 bet, «IJOD NASHR», 2025) tenderlarni topish, arizani xatosiz tayyorlash va korrupsion xavflarni chetlab o'tishni tushuntiradi." },
@@ -52,9 +54,9 @@ const data = computed(() => ({
   en: {
     title: 'Questions and answers',
     faq: [
-      { q: 'How do I pay for an order?', a: 'Online only, via Click or Payme: on a computer, scan the QR code in your banking app; on a phone, tap “Pay with Click” or “Pay with Payme”. Cash on delivery is not available.' },
-      { q: 'When do I get the e-book (PDF)?', a: 'Right after payment: a “Download” button appears on the order page and the link is also sent to the Telegram bot. The link is personal — valid for 7 days and up to 5 downloads — and every PDF page carries a watermark with the order number.' },
-      { q: 'How are print books and merch delivered?', a: 'After payment you share your location and phone in the Telegram bot. Tashkent delivery is by Yandex Delivery, regions by CDEK Express or BTS, or you can pick up at the office at 89 Nukus St. Delivery is paid separately at the carrier’s rate.' },
+      { q: 'How do I pay for an order?', a: req.value ? 'Place a request on the site: a manager will call you during business hours, confirm the order and suggest a convenient way to pay.' : 'Online only, via Click or Payme: on a computer, scan the QR code in your banking app; on a phone, tap “Pay with Click” or “Pay with Payme”. Cash on delivery is not available.' },
+      { q: 'When do I get the e-book (PDF)?', a: (req.value ? 'As soon as a manager confirms your payment, a “Download” button appears on the order page.' : 'Right after payment: a “Download” button appears on the order page and the link is also sent to the Telegram bot.') + ' The link is personal — valid for 7 days and up to 5 downloads — and every PDF page carries a watermark with the order number.' },
+      { q: 'How are print books and merch delivered?', a: (req.value ? 'A manager will confirm the delivery address by phone.' : 'After payment you share your location and phone in the Telegram bot.') + ' Tashkent delivery is by Yandex Delivery, regions by CDEK Express or BTS, or you can pick up at the office at 89 Nukus St. Delivery is paid separately at the carrier’s rate.' },
       { q: 'Are there discounts for buying several items?', a: `Yes: bundles (books, polo, mug) save up to 15%; a book’s PDF with its print edition is ${pdf.value}% off; bulk pricing per item: ${tiersEn.value}. Discounts don’t stack — the best one applies.` },
       { q: 'Are the books available in Uzbek?', a: 'Yes. The “Methodological Guide for Public Procurement Customers” and Kamol Niyazov’s “Entry Without Invitation. Tenders” (“Tenderchi: tizim siri”) are available in Russian and Uzbek, in print and as PDF.' },
       { q: 'Who wrote “Entry Without Invitation. Tenders”?', a: 'Kamol Niyazov, a public procurement practitioner with 12 years of experience on the Uzbek Commodity Exchange. The book (464 pages, IJOD NASHR, 2025) explains how to find tenders, prepare flawless bids and avoid corruption risks.' },

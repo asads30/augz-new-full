@@ -71,6 +71,6 @@ class MiscController extends Controller
 
     public function me(Request $r): JsonResponse
     {
-        return response()->json($r->user()->only(['id', 'name', 'email', 'role']));
+        return response()->json($r->user()->only(['id', 'name', 'email', 'role']) + ['payment_mode' => config('shop.payment_mode')]);
     }
 }
