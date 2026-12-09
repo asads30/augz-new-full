@@ -6,12 +6,13 @@ RUN apk add --no-cache \
     libjpeg-turbo-dev \
     freetype-dev \
     libwebp-dev \
+    libzip-dev \
     zip \
     unzip \
     git \
     curl \
     && docker-php-ext-configure gd --with-freetype --with-jpeg --with-webp \
-    && docker-php-ext-install pdo pdo_pgsql gd opcache
+    && docker-php-ext-install pdo pdo_pgsql gd zip opcache
 
 COPY --from=composer:2 /usr/bin/composer /usr/bin/composer
 
