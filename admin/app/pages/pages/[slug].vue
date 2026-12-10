@@ -882,7 +882,7 @@
         </div>
         <div>
           <p class="text-sm font-medium text-gray-700 dark:text-gray-300 mb-1">Telegram</p>
-          <UInput v-model="content.ask_modal.contact_telegram" class="max-w-sm" placeholder="@augz_uz" />
+          <UInput v-model="content.ask_modal.contact_telegram" class="max-w-sm" placeholder="@uzbtender" />
         </div>
         <div>
           <p class="text-sm font-medium text-gray-700 dark:text-gray-300 mb-2">Рабочие часы</p>

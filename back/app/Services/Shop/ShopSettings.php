@@ -12,7 +12,7 @@ class ShopSettings
 {
     public const DEFAULTS = [
         'phones'    => ['+998 55 503 12 21', ''],
-        'telegram'  => 'augz_uz',
+        'telegram'  => 'uzbtender',
         'work_hours' => ['from' => 9, 'to' => 18, 'days' => [1, 2, 3, 4, 5]],
         'pickup_address' => [
             'ru' => 'г. Ташкент, Мирабадский район, ул. Нукуса, 89',

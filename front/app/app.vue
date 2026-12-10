@@ -85,7 +85,7 @@ useHead(() => ({
           },
           // все соцсети из админки (Настройки → Соцсети) — ИИ-поиск сверяет по ним, что это одна организация
           sameAs: [...new Set([
-            settings.value?.contacts?.telegram_url || 'https://t.me/augz_uz',
+            settings.value?.contacts?.telegram_url || 'https://t.me/uzbtender',
             ...((settings.value?.socials ?? []) as { url?: string }[]).map(s => s.url).filter((u): u is string => !!u && /^https?:\/\//.test(u)),
           ])],
         },

@@ -18,8 +18,8 @@ class SettingsSeeder extends Seeder
             'contacts' => [
                 'phone'    => '+998 55 503 12 21',
                 'email'    => 'info@augz.uz',
-                'telegram' => '@augz_uz',
-                'telegram_url' => 'https://t.me/augz_uz',
+                'telegram' => '@uzbtender',
+                'telegram_url' => 'https://t.me/uzbtender',
             ],
 
             'address' => [

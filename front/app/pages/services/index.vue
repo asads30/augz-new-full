@@ -985,7 +985,7 @@ const defaultSections: any[] = [
       { icon: 'heroicons:phone', label: { ru: 'Телефон', uz: 'Telefon', en: 'Phone' }, value: '+998 55 503 12 21' },
       { icon: 'heroicons:envelope', label: { ru: 'Email', uz: 'Email', en: 'Email' }, value: 'info@augz.uz' },
       { icon: 'heroicons:map-pin', label: { ru: 'Адрес', uz: 'Manzil', en: 'Address' }, value: 'г. Ташкент, ул. Нукус, д. 89' },
-      { icon: 'heroicons:chat-bubble-left-ellipsis', label: { ru: 'Telegram', uz: 'Telegram', en: 'Telegram' }, value: '@augz_uz' },
+      { icon: 'heroicons:chat-bubble-left-ellipsis', label: { ru: 'Telegram', uz: 'Telegram', en: 'Telegram' }, value: '@uzbtender' },
     ],
     form_title: { ru: 'Оставьте заявку', uz: 'Ariza qoldiring', en: 'Leave a request' },
     form_subtitle: { ru: 'Ответим в течение 4 рабочих часов', uz: '4 ish soati ichida javob beramiz', en: 'We will respond within 4 business hours' },

@@ -397,7 +397,7 @@ class PageSeeder extends Seeder
                 'success_subtitle'   => ['ru' => 'Эксперт АУГЗ ответит в течение 2 рабочих часов', 'uz' => 'AUGZ eksperti 2 ish soati ichida javob beradi', 'en' => 'An AUGZ expert will reply within 2 business hours'],
                 'contacts_label'     => ['ru' => 'Контакты для связи',      'uz' => "Aloqa ma'lumotlari", 'en' => 'Contact details'],
                 'contact_email'      => 'info@augz.uz',
-                'contact_telegram'   => '@augz_uz',
+                'contact_telegram'   => '@uzbtender',
                 'working_hours'      => ['ru' => 'Пн–Пт, 9:00–18:00',       'uz' => 'Du–Ju, 9:00–18:00',  'en' => 'Mon–Fri, 9:00–18:00'],
                 'btn_join'           => ['ru' => 'Вступить в АУГЗ',          'uz' => "AUGZ ga a'zo bo'lish", 'en' => 'Join AUGZ'],
                 'btn_join_href'      => '/membership',

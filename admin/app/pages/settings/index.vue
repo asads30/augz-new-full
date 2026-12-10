@@ -48,10 +48,10 @@
             <UInput v-model="form.contacts.email" class="w-full" placeholder="info@augz.uz" />
           </UFormField>
           <UFormField label="Telegram (handle)">
-            <UInput v-model="form.contacts.telegram" class="w-full" placeholder="@augz_uz" />
+            <UInput v-model="form.contacts.telegram" class="w-full" placeholder="@uzbtender" />
           </UFormField>
           <UFormField label="Telegram URL">
-            <UInput v-model="form.contacts.telegram_url" class="w-full" placeholder="https://t.me/augz_uz" />
+            <UInput v-model="form.contacts.telegram_url" class="w-full" placeholder="https://t.me/uzbtender" />
           </UFormField>
         </div>
       </section>
@@ -154,7 +154,7 @@
               <UInput v-model="form.socials[i].name" class="w-full" />
             </UFormField>
             <UFormField label="Handle / подпись">
-              <UInput v-model="form.socials[i].handle" class="w-full" placeholder="@augz_uz" />
+              <UInput v-model="form.socials[i].handle" class="w-full" placeholder="@uzbtender" />
             </UFormField>
             <UFormField label="URL">
               <UInput v-model="form.socials[i].url" class="w-full" placeholder="https://..." />
