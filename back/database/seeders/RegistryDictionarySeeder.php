@@ -56,6 +56,8 @@ class RegistryDictionarySeeder extends Seeder
             'full'     => ['Действительный член', "Haqiqiy a'zo", 'Full member'],
             'resident' => ['Резидент', 'Rezident', 'Resident'],
             'expert'   => ['Эксперт', 'Ekspert', 'Expert member'],
+            'customer' => ['Заказчик', 'Buyurtmachi', 'Procuring entity'],
+            'free'     => ['Бесплатное членство', "Bepul a'zolik", 'Free membership'],
         ],
         'procurement_role' => [
             'supplier'   => ['Поставщик', 'Yetkazib beruvchi', 'Supplier'],
