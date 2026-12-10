@@ -1,5 +1,6 @@
 import { shopMessages } from './shop'
 import { registryMessages } from './registry'
+import { homeMessages } from './home'
 
 export default defineI18nConfig(() => ({
   legacy: false,
@@ -7,6 +8,7 @@ export default defineI18nConfig(() => ({
     ru: {
       shop: shopMessages.ru,
       registry: registryMessages.ru,
+      landing: homeMessages.ru,
       lang: {
         ru: 'RU',
         uz: 'UZ',
@@ -549,6 +551,7 @@ export default defineI18nConfig(() => ({
     uz: {
       shop: shopMessages.uz,
       registry: registryMessages.uz,
+      landing: homeMessages.uz,
       lang: {
         ru: 'RU',
         uz: 'UZ',
@@ -1090,6 +1093,7 @@ export default defineI18nConfig(() => ({
     en: {
       shop: shopMessages.en,
       registry: registryMessages.en,
+      landing: homeMessages.en,
       lang: {
         ru: 'RU',
         uz: 'UZ',

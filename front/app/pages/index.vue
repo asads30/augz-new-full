@@ -1,8 +1,13 @@
 <template>
   <Hero />
   <SectionAbout />
+  <HomeServices />
+  <HomeComplaint />
   <SectionNews />
+  <HomeMembership />
   <SectionStats />
+  <HomeShop />
+  <HomeTelegram />
   <SectionPartners />
 </template>
 

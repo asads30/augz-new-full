@@ -14,10 +14,10 @@
           </span>
           <div class="h-0.5 w-6 bg-(--theme-color) group-hover:w-10 transition-all duration-300 mb-1" />
           <Icon :name="feature.icon" class="w-8 h-8 text-(--theme-color) shrink-0" />
-          <h3 class="font-bold text-gray-900 group-hover:text-white transition-colors leading-snug">
+          <h3 class="text-lg font-bold text-gray-900 group-hover:text-white transition-colors leading-snug">
             {{ lt(feature.title) }}
           </h3>
-          <p class="text-sm text-gray-500 group-hover:text-gray-400 transition-colors leading-relaxed">
+          <p class="text-[15px] text-gray-500 group-hover:text-gray-400 transition-colors leading-relaxed">
             {{ lt(feature.desc) }}
           </p>
         </div>

@@ -25,17 +25,27 @@
           <b>{{ lt(hero?.title_3) }}</b>
         </h1>
 
-        <p class="text-sm sm:text-base leading-relaxed text-gray-700 max-w-sm md:max-w-md">
+        <p class="text-base md:text-lg leading-relaxed text-gray-700 max-w-sm md:max-w-lg">
           {{ lt(hero?.subtitle) }}
         </p>
 
+        <!-- ссылки из админки (Страницы → Главная): путь /about или якорь #about -->
         <div class="flex flex-col sm:flex-row gap-3 w-full sm:w-auto">
-          <UiButton class="w-full sm:w-auto" @click="scrollTo(hero?.btn_primary?.href ?? '#about')">
-            {{ lt(hero?.btn_primary?.label) }}
-          </UiButton>
-          <UiButton class="w-full sm:w-auto hidden md:block" variant="outlined" @click="scrollTo(hero?.btn_secondary?.href ?? '/services')">
-            {{ lt(hero?.btn_secondary?.label) }}
-          </UiButton>
+          <NuxtLink
+            v-if="hero?.btn_primary"
+            :to="target(hero.btn_primary.href, '/membership')"
+            class="inline-flex items-center justify-center gap-2 rounded-lg border border-transparent bg-(--theme-color) px-7 py-3.5 text-base font-semibold text-white shadow-sm transition hover:border-(--theme-color) hover:bg-white hover:text-(--theme-color)"
+          >
+            {{ lt(hero.btn_primary.label) }}
+            <Icon name="heroicons:arrow-right" class="h-4 w-4" />
+          </NuxtLink>
+          <NuxtLink
+            v-if="hero?.btn_secondary"
+            :to="target(hero.btn_secondary.href, '/report')"
+            class="inline-flex items-center justify-center rounded-lg border border-(--theme-color) bg-white/70 px-7 py-3.5 text-base font-semibold text-(--theme-color) backdrop-blur-sm transition hover:bg-(--theme-color) hover:text-white"
+          >
+            {{ lt(hero.btn_secondary.label) }}
+          </NuxtLink>
         </div>
 
       </div>
@@ -50,7 +60,10 @@ const lt = useLocaleText()
 const hero = computed(() => pageContent.value?.hero)
 const heroImage = useVerifiedImage(() => hero.value?.image)
 
-function scrollTo(href: string) {
-  document.querySelector(href)?.scrollIntoView({ behavior: 'smooth' })
+const localePath = useLocalePath()
+// было: querySelector('/about') — для путей кнопки молча не работали
+const target = (href: string | undefined, fallback: string) => {
+  const h = (href || fallback).trim()
+  return h.startsWith('#') ? { hash: h } : localePath(h)
 }
 </script>
