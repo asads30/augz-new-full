@@ -68,6 +68,11 @@ export interface HomePageContent {
   footer: {
     tagline: I18nText; description: I18nText
   }
+  // «Частые вопросы» (админка → Страницы → Главная → Вопросы и ответы); в ответах {phone}, {email}, {telegram}
+  faq?: {
+    label?: I18nText; heading?: I18nText
+    items?: Array<{ q: I18nText; a: I18nText; link?: string | null }>
+  }
 }
 
 export interface ReportPageContent {

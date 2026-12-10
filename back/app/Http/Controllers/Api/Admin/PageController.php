@@ -30,7 +30,10 @@ class PageController extends Controller
         }
 
         $page = Page::firstOrCreate(['slug' => $slug], ['content' => []]);
-        $page->update(['content' => $request->validated()['content']]);
+        // Сохраняем содержимое целиком: правила UpdatePageRequest проверяют известные поля, но не
+        // должны их фильтровать — validated() отбрасывал всё без правил (фон первого экрана главной,
+        // блок FAQ), и правки из админки молча пропадали.
+        $page->update(['content' => $request->input('content')]);
 
         Cache::forget("page:{$slug}");
 

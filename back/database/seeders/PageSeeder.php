@@ -137,6 +137,9 @@ class PageSeeder extends Seeder
                 'tagline'     => ['ru' => 'Ассоциация участников государственных закупок', 'uz' => 'Davlat xaridlari ishtirokchilari uyushmasi', 'en' => 'Association of Public Procurement Participants'],
                 'description' => ['ru' => 'Мы работаем для создания прозрачной, эффективной и конкурентной системы государственных закупок в Узбекистане.', 'uz' => "O'zbekistonda shaffof, samarali va raqobatbardosh davlat xaridlari tizimini yaratish uchun ishlayapmiz.", 'en' => 'We work to create a transparent, efficient and competitive public procurement system in Uzbekistan.'],
             ],
+
+            // «Частые вопросы» — общий текст с миграцией 2026_12_10_130000_home_faq
+            'faq' => \Database\Seeders\Data\HomeFaq::content(),
         ];
     }
 

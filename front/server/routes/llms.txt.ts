@@ -13,10 +13,11 @@ export default defineEventHandler(async (event) => {
   const shopPublic = await $fetch<{ public?: boolean }>(`${api}/shop/settings`).then(s => s.public !== false).catch(() => false)
   // реестр скрыт до запуска (REGISTRY_PUBLIC=false) — тоже не упоминаем
   const registryPublic = await $fetch<{ public?: boolean }>(`${api}/registry/meta`).then(s => s.public === true).catch(() => false)
-  const [products, news, settings] = await Promise.all([
+  const [products, news, settings, home] = await Promise.all([
     shopPublic ? $fetch<{ data: any[] }>(`${api}/shop/products`).then(r => r.data).catch(() => []) : Promise.resolve([]),
     $fetch<{ data: any[] }>(`${api}/news?per_page=10&sort=newest`).then(r => r.data).catch(() => []),
     $fetch<any>(`${api}/settings`).catch(() => ({})),
+    $fetch<any>(`${api}/page/home`).catch(() => ({})),
   ])
   const phone = settings?.contacts?.phone ?? '+998 55 503 12 21'
   const email = settings?.contacts?.email ?? 'info@augz.uz'
@@ -58,6 +59,15 @@ export default defineEventHandler(async (event) => {
       lines.push(`- [${(p.title as L10n).ru}](${site}/shop#${p.slug}): ${variants || 'нет в наличии'}`)
     }
     lines.push('')
+  }
+
+  // «Частые вопросы» с главной (админка → Страницы → Главная → Вопросы и ответы)
+  const faq = (home?.content?.faq?.items ?? []) as Array<{ q?: L10n; a?: L10n }>
+  const fill = (t: string) => t.replace(/\{phone\}/g, phone).replace(/\{email\}/g, email).replace(/\{telegram\}/g, settings?.contacts?.telegram ?? '')
+  const qa = faq.map(f => ({ q: f.q?.ru?.trim(), a: f.a?.ru?.trim() })).filter(f => f.q && f.a)
+  if (qa.length) {
+    lines.push('## Частые вопросы', '')
+    for (const f of qa) lines.push(`### ${f.q}`, '', fill(f.a!), '')
   }
 
   if (news.length) {

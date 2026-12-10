@@ -319,6 +319,60 @@
         <SaveBar :saving="saving" :error="saveError" @save="save" />
       </div>
 
+      <!-- faq section (home) -->
+      <div v-if="activeSection === 'faq' && content.faq" class="bg-white dark:bg-gray-900 rounded-2xl border border-gray-200 dark:border-gray-800 p-6 space-y-6">
+        <div>
+          <h2 class="font-semibold text-gray-900 dark:text-white">Вопросы и ответы</h2>
+          <p class="mt-1 text-sm text-gray-500">
+            Блок на главной перед подпиской на Telegram, а ещё разметка FAQPage для поиска и ИИ-ассистентов и раздел в /llms.txt.
+            В ответах можно писать <code>{phone}</code>, <code>{email}</code>, <code>{telegram}</code> — подставятся из «Настроек».
+            Вопрос без текста на каком-то языке на этом языке не показывается. Цены и сроки в ответах меняйте вместе с тарифами.
+          </p>
+        </div>
+
+        <div>
+          <p class="text-sm font-medium text-gray-700 dark:text-gray-300 mb-2">Подпись над заголовком</p>
+          <I18nField v-model="content.faq.label" />
+        </div>
+        <div>
+          <p class="text-sm font-medium text-gray-700 dark:text-gray-300 mb-2">Заголовок</p>
+          <I18nField v-model="content.faq.heading" />
+        </div>
+
+        <div>
+          <div class="flex items-center justify-between mb-3">
+            <p class="text-sm font-medium text-gray-700 dark:text-gray-300">Вопросы ({{ content.faq.items.length }}, не больше 20)</p>
+            <UButton size="xs" variant="outline" icon="i-lucide-plus" :disabled="content.faq.items.length >= 20" @click="addFaq">Добавить вопрос</UButton>
+          </div>
+          <div class="space-y-4">
+            <div v-for="(item, i) in content.faq.items" :key="i" class="border border-gray-100 dark:border-gray-800 rounded-xl p-4 space-y-3">
+              <div class="flex items-center justify-between">
+                <p class="text-xs font-bold text-gray-400 uppercase tracking-wider">Вопрос {{ i + 1 }}</p>
+                <div class="flex gap-1">
+                  <UButton size="xs" variant="ghost" icon="i-lucide-arrow-up" :disabled="i === 0" @click="moveFaq(i, -1)" />
+                  <UButton size="xs" variant="ghost" icon="i-lucide-arrow-down" :disabled="i === content.faq.items.length - 1" @click="moveFaq(i, 1)" />
+                  <UButton size="xs" color="error" variant="ghost" icon="i-lucide-trash-2" @click="removeFaq(i)" />
+                </div>
+              </div>
+              <div>
+                <p class="text-sm text-gray-500 mb-1">Вопрос</p>
+                <I18nField v-model="item.q" />
+              </div>
+              <div>
+                <p class="text-sm text-gray-500 mb-1">Ответ (до 2000 символов)</p>
+                <I18nField v-model="item.a" textarea />
+              </div>
+              <div>
+                <p class="text-sm text-gray-500 mb-1">Ссылка «Подробнее» (необязательно, адрес на сайте)</p>
+                <UInput v-model="item.link" class="max-w-sm" placeholder="/membership" />
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <SaveBar :saving="saving" :error="saveError" @save="save" />
+      </div>
+
       <!-- contacts section -->
       <div v-if="activeSection === 'contacts' && content.contacts" class="bg-white dark:bg-gray-900 rounded-2xl border border-gray-200 dark:border-gray-800 p-6 space-y-6">
         <h2 class="font-semibold text-gray-900 dark:text-white">Контакты</h2>
@@ -1515,6 +1569,7 @@ const sectionsBySlug: Record<string, { key: string; label: string }[]> = {
     { key: 'about',    label: 'О нас' },
     { key: 'stats',    label: 'Статистика' },
     { key: 'partners', label: 'Партнёры' },
+    { key: 'faq',      label: 'Вопросы и ответы' },
     { key: 'contacts', label: 'Контакты' },
   ],
   about: [
@@ -1567,6 +1622,13 @@ onMounted(async () => {
   try {
     const res = await apiFetch<{ slug: string; content: any }>(`/admin/page/${slug.value}`)
     content.value = res.content
+
+    // главная: поле фона первого экрана и блок FAQ могли пропасть при старых сохранениях — возвращаем пустые
+    if (slug.value === 'home' && content.value) {
+      if (content.value.hero && !('image' in content.value.hero)) content.value.hero.image = ''
+      if (!content.value.faq) content.value.faq = { label: { ru: '', uz: '', en: '' }, heading: { ru: '', uz: '', en: '' }, items: [] }
+      if (!Array.isArray(content.value.faq.items)) content.value.faq.items = []
+    }
 
     // Initialize missing tenderzone fields to avoid v-model errors and validation failures
     if (slug.value === 'tenderzone') {
@@ -1652,6 +1714,20 @@ const svc_analytics     = computed(() => servicesSection('analytics'))
 const svc_support       = computed(() => servicesSection('support'))
 const svc_extra         = computed(() => servicesSection('extra-services'))
 const svc_cta           = computed(() => servicesSection('cta'))
+
+function addFaq() {
+  content.value?.faq?.items?.push({ q: { ru: '', uz: '', en: '' }, a: { ru: '', uz: '', en: '' }, link: '' })
+}
+
+function moveFaq(i: number, d: -1 | 1) {
+  const items = content.value?.faq?.items
+  if (!items || i + d < 0 || i + d >= items.length) return
+  ;[items[i], items[i + d]] = [items[i + d], items[i]]
+}
+
+function removeFaq(i: number) {
+  if (confirm('Удалить этот вопрос?')) content.value?.faq?.items?.splice(i, 1)
+}
 
 function addLogo() {
   content.value?.partners?.logos?.push({ src: '', alt: '' })

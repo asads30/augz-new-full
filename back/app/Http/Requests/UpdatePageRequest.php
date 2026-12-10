@@ -43,6 +43,9 @@ class UpdatePageRequest extends FormRequest
     private function homeRules(): array
     {
         return array_merge(
+            ['content' => ['required', 'array']],
+            ['content.hero.image' => ['sometimes', 'nullable', 'string', 'max:500']],
+
             // Hero
             $this->i18n('content.hero.title_1'),
             $this->i18n('content.hero.title_2'),
@@ -84,6 +87,15 @@ class UpdatePageRequest extends FormRequest
             // Footer
             $this->i18n('content.footer.tagline'),
             $this->i18n('content.footer.description'),
+
+            // Частые вопросы (FAQ) — необязательный блок
+            $this->i18n('content.faq.label', 100),
+            $this->i18n('content.faq.heading', 200),
+            ['content.faq'                => ['sometimes', 'array']],
+            ['content.faq.items'          => ['sometimes', 'array', 'max:20']],
+            $this->i18n('content.faq.items.*.q', 300),
+            $this->i18n('content.faq.items.*.a', 2000),
+            ['content.faq.items.*.link'   => ['sometimes', 'nullable', 'string', 'max:255']],
         );
     }
 

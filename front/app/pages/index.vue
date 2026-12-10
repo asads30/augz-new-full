@@ -7,6 +7,7 @@
   <HomeMembership />
   <SectionStats />
   <HomeShop />
+  <HomeFaq />
   <HomeTelegram />
   <SectionPartners />
 </template>
