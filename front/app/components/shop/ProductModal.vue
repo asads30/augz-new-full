@@ -27,6 +27,7 @@
         <div class="mt-6">
           <ShopVariantPicker :product="product" :sel="sel" big />
         </div>
+        <p v-if="product.kind !== 'book'" class="mt-3 inline-flex items-center gap-2 rounded-xl bg-orange-50 px-3 py-2 text-xs font-semibold text-gray-700"><Icon name="heroicons:clock" class="w-4 h-4 text-(--theme-color)" /> {{ t('shop.lead_time') }}</p>
         <p v-if="sel.variant.value.format === 'digital'" class="mt-3 text-xs leading-snug text-gray-400">{{ t(mode === 'online' ? 'shop.pdf_note' : 'shop.pdf_note_req') }}</p>
         <!-- акции: опт и PDF к печатной -->
         <div v-if="promo && (tierHint || pdfHint)" class="mt-4 grid gap-1.5">

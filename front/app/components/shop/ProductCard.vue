@@ -25,6 +25,7 @@
         <ShopVariantPicker :product="product" :sel="sel" />
       </div>
       <div class="mt-auto pt-3">
+        <p v-if="timed" class="mb-1.5 inline-flex items-center gap-1 text-[11px] font-medium text-gray-500"><Icon name="heroicons:clock" class="w-3.5 h-3.5 shrink-0" /> {{ t('shop.lead_time') }}</p>
         <p class="mb-2 text-lg md:text-xl font-black tracking-tight text-gray-900 tabular-nums">{{ money(sel.variant.value.price) }}</p>
         <div class="flex flex-col gap-2 xl:flex-row xl:items-center">
           <ShopQtyStepper v-if="sel.variant.value.format !== 'digital' && sel.variant.value.in_stock" v-model="qty" class="w-full justify-between xl:w-auto xl:shrink-0" />
@@ -44,5 +45,6 @@ const { t, locale } = useI18n()
 const money = useShopMoney()
 const sel = useVariantSelection(props.product)
 const { qty } = useCardQty(sel.variant)
+const timed = computed(() => props.product.kind !== 'book')
 const title = computed(() => props.product.title[locale.value as 'ru'] || props.product.title.ru)
 </script>

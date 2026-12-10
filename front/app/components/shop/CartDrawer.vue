@@ -59,6 +59,7 @@
             <span class="text-sm text-gray-500">{{ t('shop.total') }}</span>
             <span class="text-2xl font-black tracking-tight tabular-nums">{{ money(total) }}</span>
           </div>
+          <p v-if="hasTimed" class="mt-1 inline-flex items-center gap-1 text-xs font-medium text-gray-600"><Icon name="heroicons:clock" class="w-3.5 h-3.5" /> {{ t('shop.lead_time') }}</p>
           <p v-if="hasPhysical" class="mt-1 text-xs text-gray-400">{{ t('shop.delivery_note') }}</p>
           <button type="button" class="mt-4 h-12 w-full inline-flex items-center justify-center gap-2 rounded-full bg-(--theme-color) font-semibold text-white hover:opacity-90 cursor-pointer" @click="toCheckout">
             {{ t('shop.checkout') }} <Icon name="heroicons:arrow-right" class="w-4 h-4" />
@@ -170,6 +171,7 @@ const pdfUpsells = computed(() => {
   }
   return out
 })
+const hasTimed = computed(() => lines.value.some(l => l.product.kind !== 'book'))
 const hasPhysical = computed(() => lines.value.some(l => l.variant.format !== 'digital'))
 const items = () => lines.value.map(l => gaItem(l.product, l.variant, l.qty))
 

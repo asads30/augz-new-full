@@ -28,6 +28,7 @@
       </ul>
 
       <div class="mt-auto pt-4">
+        <p v-if="timed" class="mb-1.5 inline-flex items-center gap-1 text-[11px] font-medium text-gray-500"><Icon name="heroicons:clock" class="w-3.5 h-3.5 shrink-0" /> {{ t('shop.lead_time') }}</p>
         <div class="mb-2 flex flex-wrap items-baseline gap-x-2">
           <span class="text-xl font-black tracking-tight text-gray-900 tabular-nums">{{ money(total) }}</span>
           <span class="text-sm text-gray-400 line-through tabular-nums">{{ money(full) }}</span>
@@ -71,6 +72,7 @@ const parts = props.bundle.items
 const hasChoice = (c: (typeof parts)[number]) =>
   c.product.kind === 'book' ? c.sel.languages.value.length > 1 : c.product.variants.length > 1
 
+const timed = computed(() => parts.some(c => c.product.kind !== 'book'))
 const available = computed(() => parts.length === props.bundle.items.length && parts.every(c => c.sel.variant.value.in_stock))
 const full = computed(() => parts.reduce((s, c) => s + c.sel.variant.value.price, 0))
 const total = computed(() => parts.reduce((s, c) => s + discounted(c.sel.variant.value.price, props.bundle.percent), 0))
