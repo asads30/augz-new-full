@@ -38,7 +38,9 @@ class ShopBot
         if (! $this->enabled()) return [];
         $res = Http::timeout(15)->post('https://api.telegram.org/bot'.config('shop.telegram.token').'/'.$method, $params)->json() ?? [];
         if (! ($res['ok'] ?? false)) logger()->warning('[shop bot] '.$method.': '.($res['description'] ?? 'error'));
-        return $res['result'] ?? [];
+        // часть методов (setWebhook, answerCallbackQuery, setMessageReaction…) отвечает просто true
+        $result = $res['result'] ?? [];
+        return is_array($result) ? $result : ['ok' => (bool) $result];
     }
 
     /* ------------------------------ тексты ------------------------------ */
