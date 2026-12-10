@@ -5,7 +5,11 @@
         <h1 class="text-2xl font-bold text-gray-900 dark:text-white">{{ type === 'company' ? 'Реестр: юридические лица' : 'Реестр: физические лица' }}</h1>
         <p class="mt-0.5 text-sm text-gray-400">{{ data?.meta.total ?? 0 }} записей</p>
       </div>
-      <UButton icon="i-lucide-plus" :to="`${base}/new`">Добавить</UButton>
+      <div class="flex gap-2">
+        <UButton variant="outline" icon="i-lucide-file-down" :loading="exporting" @click="exportXlsx">Excel</UButton>
+        <UButton variant="outline" icon="i-lucide-file-up" to="/registry/import">Импорт</UButton>
+        <UButton icon="i-lucide-plus" :to="`${base}/new`">Добавить</UButton>
+      </div>
     </div>
 
     <div class="mb-4 flex flex-wrap items-center gap-2">
@@ -89,6 +93,18 @@ const { data, pending } = await useAsyncData(`admin-registry-${props.type}`, () 
   },
 }), { watch: [debouncedQ, status, sort, expiring, page] })
 const rows = computed(() => data.value?.data ?? [])
+
+const download = useRegistryDownload()
+const exporting = ref(false)
+async function exportXlsx() {
+  exporting.value = true
+  try {
+    const st = status.value === 'all' ? '' : `&status=${status.value}`
+    await download(`/admin/registry/export?type=${props.type}${st}`, `reestr-${props.type === 'company' ? 'yurlica' : 'fizlica'}-${new Date().toISOString().slice(0, 10)}.xlsx`)
+  } finally {
+    exporting.value = false
+  }
+}
 
 const initials = (s: string) => s.replace(/["«»]/g, ' ').replace(/\b(ООО|АО|MChJ|LLC)\b/g, ' ').split(/\s+/).filter(Boolean).slice(0, 2).map(w => w[0]).join('').toUpperCase()
 const soon = (d?: string | null) => !!d && new Date(d).getTime() - Date.now() < 30 * 86400_000 && new Date(d).getTime() >= Date.now() - 86400_000

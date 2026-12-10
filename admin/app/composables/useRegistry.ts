@@ -52,14 +52,21 @@ export function useRegistryUpload() {
   }
 }
 
-/** Скачать приватный файл (согласие, скан) с токеном. */
+/** Файл из API с токеном: без filename — открыть во вкладке (согласие, скан), с filename — скачать (Excel). */
 export function useRegistryDownload() {
   const config = useRuntimeConfig()
   const token = useCookie('admin_token')
-  return async (path: string) => {
+  return async (path: string, filename?: string) => {
     const blob = await $fetch<Blob>(`${config.public.apiBase}${path}`, { headers: { Authorization: `Bearer ${token.value}` }, responseType: 'blob' })
     const url = URL.createObjectURL(blob)
-    window.open(url, '_blank')
+    if (filename) {
+      const a = document.createElement('a')
+      a.href = url
+      a.download = filename
+      a.click()
+    } else {
+      window.open(url, '_blank')
+    }
     setTimeout(() => URL.revokeObjectURL(url), 60_000)
   }
 }

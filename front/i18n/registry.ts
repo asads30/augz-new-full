@@ -2,6 +2,18 @@
 // В vue-i18n символы { } @ $ | — служебные; литералы экранируем через {'@'}.
 
 const ru = {
+  // страницы отраслей и регионов
+  facet_industry_title: '{name}: компании — члены ассоциации',
+  facet_region_title: 'Компании — члены ассоциации: {name}',
+  facet_industry_lead: 'Действующие члены Ассоциации участников государственных закупок в отрасли «{name}». Компаний: {n}. Проверка членства — по ИНН или номеру свидетельства.',
+  facet_region_lead: 'Действующие члены Ассоциации участников государственных закупок, зарегистрированные в регионе «{name}». Компаний: {n}.',
+  facet_seo_industry_title: "{name} — компании-члены ассоциации госзакупок {'|'} АУГЗ",
+  facet_seo_industry_desc: 'Компании отрасли «{name}» — действующие члены Ассоциации участников госзакупок Узбекистана ({n}). Проверка членства по ИНН или номеру свидетельства.',
+  facet_seo_region_title: "Компании-члены ассоциации госзакупок: {name} {'|'} АУГЗ",
+  facet_seo_region_desc: 'Компании из региона «{name}» — действующие члены Ассоциации участников госзакупок Узбекистана ({n}). Проверка членства по ИНН.',
+  by_industry: 'Компании по отраслям',
+  by_region: 'Компании по регионам',
+  all_companies: 'Все компании реестра',
   nav: 'Реестр',
   title: 'Реестр членов ассоциации',
   partners_title: 'Партнёры ассоциации',
@@ -136,6 +148,18 @@ const ru = {
 }
 
 const uz: typeof ru = {
+  // soha va hudud sahifalari
+  facet_industry_title: "{name}: uyushma a'zosi bo'lgan kompaniyalar",
+  facet_region_title: "Uyushma a'zosi bo'lgan kompaniyalar: {name}",
+  facet_industry_lead: "«{name}» sohasidagi Davlat xaridlari ishtirokchilari uyushmasining amaldagi a'zolari. Kompaniyalar: {n}. A'zolikni STIR yoki guvohnoma raqami bo'yicha tekshiring.",
+  facet_region_lead: "«{name}» hududida ro'yxatdan o'tgan uyushmaning amaldagi a'zolari. Kompaniyalar: {n}.",
+  facet_seo_industry_title: "{name} — davlat xaridlari uyushmasi a'zo kompaniyalari {'|'} DXIU",
+  facet_seo_industry_desc: "«{name}» sohasidagi kompaniyalar — O'zbekiston davlat xaridlari ishtirokchilari uyushmasining amaldagi a'zolari ({n}). A'zolikni STIR bo'yicha tekshirish.",
+  facet_seo_region_title: "Davlat xaridlari uyushmasi a'zo kompaniyalari: {name} {'|'} DXIU",
+  facet_seo_region_desc: "«{name}» hududidagi kompaniyalar — uyushmaning amaldagi a'zolari ({n}). A'zolikni STIR bo'yicha tekshirish.",
+  by_industry: "Sohalar bo'yicha kompaniyalar",
+  by_region: "Hududlar bo'yicha kompaniyalar",
+  all_companies: 'Reyestrdagi barcha kompaniyalar',
   nav: 'Reyestr',
   title: "Uyushma a'zolari reyestri",
   partners_title: 'Uyushma hamkorlari',
@@ -261,6 +285,18 @@ const uz: typeof ru = {
 }
 
 const en: typeof ru = {
+  // industry and region pages
+  facet_industry_title: '{name}: member companies of the association',
+  facet_region_title: 'Member companies of the association: {name}',
+  facet_industry_lead: 'Current members of the Association of Public Procurement Participants in the {name} industry. Companies: {n}. Verify membership by TIN or certificate number.',
+  facet_region_lead: 'Current members of the Association of Public Procurement Participants registered in {name}. Companies: {n}.',
+  facet_seo_industry_title: "{name} — member companies of the procurement association {'|'} AUGZ",
+  facet_seo_industry_desc: 'Companies in the {name} industry that are current members of the Association of Public Procurement Participants of Uzbekistan ({n}). Verify by TIN.',
+  facet_seo_region_title: "Member companies of the procurement association: {name} {'|'} AUGZ",
+  facet_seo_region_desc: 'Companies from {name} that are current members of the Association of Public Procurement Participants of Uzbekistan ({n}). Verify by TIN.',
+  by_industry: 'Companies by industry',
+  by_region: 'Companies by region',
+  all_companies: 'All companies in the register',
   nav: 'Registry',
   title: 'Register of association members',
   partners_title: 'Association partners',

@@ -8,6 +8,7 @@
       </div>
       <div class="ml-auto flex items-center gap-2">
         <UButton v-if="member?.is_public" variant="ghost" icon="i-lucide-external-link" :to="siteLink" target="_blank">На сайте</UButton>
+        <UButton v-if="member?.effective_status === 'active'" variant="ghost" icon="i-lucide-award" :to="`/registry/certificate/${member.id}`">Свидетельство</UButton>
         <UButton v-if="!isNew" color="error" variant="ghost" icon="i-lucide-trash-2" @click="remove">Удалить</UButton>
         <UButton :loading="saving" icon="i-lucide-save" @click="save">Сохранить</UButton>
       </div>

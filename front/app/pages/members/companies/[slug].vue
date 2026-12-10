@@ -11,8 +11,8 @@
             <h1 class="text-2xl font-black leading-tight tracking-tight text-gray-900 md:text-3xl">{{ l10n(m.name) }}</h1>
             <p class="mt-2 text-sm text-gray-500">
               <span class="tabular-nums">{{ t('registry.inn') }} {{ m.inn }}</span>
-              <span v-if="m.industry"> · {{ l10n(m.industry.name) }}</span>
-              <span v-if="m.region"> · {{ l10n(m.region.name) }}</span>
+              <span v-if="m.industry"> · <NuxtLink :to="localePath(`/members/companies/industry/${m.industry.code}`)" class="hover:text-(--theme-color) hover:underline">{{ l10n(m.industry.name) }}</NuxtLink></span>
+              <span v-if="m.region"> · <NuxtLink :to="localePath(`/members/companies/region/${m.region.code}`)" class="hover:text-(--theme-color) hover:underline">{{ l10n(m.region.name) }}</NuxtLink></span>
             </p>
             <p v-if="m.council_member" class="mt-3 inline-flex items-center gap-1.5 rounded-full bg-gray-900 px-3 py-1 text-xs font-semibold text-white">
               <Icon name="heroicons:star" class="h-3.5 w-3.5 text-(--theme-color)" />{{ t('registry.council') }}

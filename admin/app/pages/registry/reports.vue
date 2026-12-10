@@ -1,6 +1,9 @@
 <template>
   <div class="p-8">
-    <h1 class="mb-6 text-2xl font-bold text-gray-900 dark:text-white">Реестр: отчёты</h1>
+    <div class="mb-6 flex flex-wrap items-center justify-between gap-3">
+      <h1 class="text-2xl font-bold text-gray-900 dark:text-white">Реестр: отчёты</h1>
+      <UButton variant="outline" icon="i-lucide-file-down" :loading="exporting" @click="exportXlsx">Скачать в Excel</UButton>
+    </div>
     <div v-if="!data" class="flex justify-center py-20"><UIcon name="i-lucide-loader-2" class="h-6 w-6 animate-spin text-gray-300" /></div>
     <div v-else class="grid gap-5">
       <div class="grid gap-5 md:grid-cols-2">
@@ -58,6 +61,16 @@
 definePageMeta({ middleware: 'auth' })
 const { apiFetch } = useApi()
 const { data } = await useAsyncData('admin-registry-reports', () => apiFetch<any>('/admin/registry/reports'))
+const download = useRegistryDownload()
+const exporting = ref(false)
+async function exportXlsx() {
+  exporting.value = true
+  try {
+    await download('/admin/registry/reports/export', `reestr-otchety-${new Date().toISOString().slice(0, 10)}.xlsx`)
+  } finally {
+    exporting.value = false
+  }
+}
 const lbl = (kind: string, code: string) => data.value?.dictionaries?.[kind]?.[code]?.ru ?? code
 const regions = computed(() => {
   const acc: Record<string, number> = {}

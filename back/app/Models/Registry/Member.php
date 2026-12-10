@@ -127,6 +127,13 @@ class Member extends Model
         return $prefix.str_pad((string) ($last + 1), 4, '0', STR_PAD_LEFT);
     }
 
+    /** «dxu 2026 153», «DXU-2026-0153» → DXU-2026-0153; иначе null. */
+    public static function normalizeNumber(string $s): ?string
+    {
+        if (! preg_match('/^\s*DXU[\s\-_]*(\d{4})[\s\-_]*(\d{1,6})\s*$/iu', $s, $m)) return null;
+        return sprintf('DXU-%s-%s', $m[1], str_pad(ltrim($m[2], '0') ?: '0', 4, '0', STR_PAD_LEFT));
+    }
+
     /** Адрес карточки из латинского названия (uz → en → ru транслитом), уникальный. */
     public static function makeSlug(array $name, ?int $exceptId = null): string
     {

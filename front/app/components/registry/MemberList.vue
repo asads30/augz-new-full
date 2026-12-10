@@ -120,7 +120,8 @@
 <script setup lang="ts">
 import type { DictItem, MemberListItem } from '~/composables/useRegistry'
 
-const props = defineProps<{ type: 'company' | 'person' }>()
+// fixed — закреплённый фильтр страницы отрасли / региона (в адрес не пишется, в панели не показывается)
+const props = defineProps<{ type: 'company' | 'person'; fixed?: Record<string, string> }>()
 const { t, locale } = useI18n()
 const l10n = useL10n()
 const route = useRoute()
@@ -129,7 +130,8 @@ const api = useRegistryApi()
 const { data: meta } = await useRegistryMeta()
 
 // ключи фильтров в адресе страницы: ?region=tashkent-city&industry=it — ссылкой можно поделиться
-const FILTER_KEYS = props.type === 'company' ? ['industry', 'region', 'role'] : ['specialization', 'region', 'certificate']
+const FILTER_KEYS = (props.type === 'company' ? ['industry', 'region', 'role'] : ['specialization', 'region', 'certificate'])
+  .filter(k => !props.fixed?.[k])
 const ALL_KEYS = [...FILTER_KEYS, 'q', 'sort', 'suspended']
 
 const query = computed(() => {
@@ -189,9 +191,9 @@ const stats = computed(() => [
 
 // первая страница — на сервере (SSR, индексируется); «Показать ещё» дозагружает следующие
 const endpoint = props.type === 'company' ? 'companies' : 'people'
-const params = computed(() => ({ ...query.value, lang: locale.value, per_page: 24 }))
+const params = computed(() => ({ ...query.value, ...props.fixed, lang: locale.value, per_page: 24 }))
 const { data, pending } = await useAsyncData(
-  `registry-${endpoint}`,
+  `registry-${endpoint}${props.fixed ? '-' + Object.entries(props.fixed).map(([k, v]) => `${k}=${v}`).join('&') : ''}`,
   () => $fetch<{ data: MemberListItem[]; meta: { total: number; page: number; last_page: number } }>(`${api}/${endpoint}`, { query: { ...params.value, page: 1 } }),
   { watch: [params] },
 )

@@ -13,16 +13,25 @@ export default defineEventHandler(async () => {
   const apiBase = config.public.apiBase
 
   // реестр: карточки юрлиц, физлиц (только с согласием на индексацию) и партнёров — на трёх языках
-  const registry = await $fetch<Record<'companies' | 'people' | 'partners', { slug: string; updated_at: string | null }[]>>(`${apiBase}/registry/sitemap`)
+  type SitemapRes = Record<'companies' | 'people' | 'partners', { slug: string; updated_at: string | null }[]> & { industries?: string[]; regions?: string[] }
+  const registry = await $fetch<SitemapRes>(`${apiBase}/registry/sitemap`)
     .then((r) => {
       const base = { companies: '/members/companies', people: '/members/people', partners: '/partners' } as const
-      return (Object.keys(base) as (keyof typeof base)[]).flatMap(kind => (r[kind] ?? []).flatMap(item =>
+      const cards = (Object.keys(base) as (keyof typeof base)[]).flatMap(kind => (r[kind] ?? []).flatMap(item =>
         LOCALES.map(prefix => ({
           loc: `${prefix}${base[kind]}/${item.slug}`,
           lastmod: item.updated_at ?? undefined,
           changefreq: 'monthly' as const,
           priority: prefix === '' ? 0.6 : 0.5,
         }))))
+      // страницы отраслей и регионов (только с действующими компаниями)
+      const facets = ([['industry', r.industries ?? []], ['region', r.regions ?? []]] as const).flatMap(([kind, codes]) =>
+        codes.flatMap(code => LOCALES.map(prefix => ({
+          loc: `${prefix}/members/companies/${kind}/${code}`,
+          changefreq: 'weekly' as const,
+          priority: prefix === '' ? 0.6 : 0.5,
+        }))))
+      return [...cards, ...facets]
     })
     .catch(() => [])
 

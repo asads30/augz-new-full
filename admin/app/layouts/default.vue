@@ -75,6 +75,7 @@ const registryLinks = computed(() => [
   { to: '/registry/companies',    icon: 'i-lucide-building',     label: 'Юридические лица' },
   { to: '/registry/people',       icon: 'i-lucide-id-card',      label: 'Физические лица' },
   ...(shopRole.value === 'admin' ? [{ to: '/registry/partners', icon: 'i-lucide-handshake', label: 'Партнёры' }] : []),
+  { to: '/registry/import',       icon: 'i-lucide-file-spreadsheet', label: 'Импорт из Excel' },
   { to: '/registry/requests',     icon: 'i-lucide-flag',         label: 'Заявки на исправление', badge: newRequests.value || undefined },
   { to: '/registry/reports',      icon: 'i-lucide-chart-column', label: 'Отчёты' },
   { to: '/registry/dictionaries', icon: 'i-lucide-list',         label: 'Справочники' },

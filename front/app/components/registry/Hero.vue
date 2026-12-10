@@ -10,11 +10,11 @@
         <span class="text-white/80">{{ crumb || tabLabel }}</span>
       </nav>
 
-      <div v-if="!crumb" class="flex flex-col gap-3 md:flex-row md:items-end md:justify-between pb-6 md:pb-8">
+      <div v-if="!crumb || title" class="flex flex-col gap-3 md:flex-row md:items-end md:justify-between pb-6 md:pb-8">
         <div>
           <span class="text-[10px] font-bold uppercase tracking-widest text-(--theme-color)">{{ t('registry.nav') }}</span>
           <h1 class="mt-2 text-3xl md:text-5xl font-black uppercase leading-[1.05] tracking-tight">
-            {{ active === 'partners' ? t('registry.partners_title') : t('registry.title') }}
+            {{ title ?? (active === 'partners' ? t('registry.partners_title') : t('registry.title')) }}
           </h1>
           <p v-if="lead" class="mt-3 max-w-2xl text-sm leading-relaxed text-white/60">{{ lead }}</p>
         </div>
@@ -45,7 +45,8 @@
 </template>
 
 <script setup lang="ts">
-const props = defineProps<{ active: 'companies' | 'people' | 'partners'; crumb?: string; lead?: string }>()
+// title — свой заголовок H1 (страницы отраслей и регионов); crumb — последний пункт крошек
+const props = defineProps<{ active: 'companies' | 'people' | 'partners'; crumb?: string; lead?: string; title?: string }>()
 const { t } = useI18n()
 const localePath = useLocalePath()
 const { data: meta } = await useRegistryMeta()

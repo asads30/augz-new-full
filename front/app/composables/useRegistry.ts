@@ -7,6 +7,8 @@ export type MemberStatus = 'active' | 'expired' | 'suspended'
 export interface RegistryMeta {
   dictionaries: Record<string, DictItem[]>
   counts: { companies: number; people: number; partners: number; regions: number; industries: number }
+  /** действующие компании по отраслям / регионам: { код: число } */
+  facets?: { industry: Record<string, number>; region: Record<string, number> }
   updated_at: string | null
 }
 

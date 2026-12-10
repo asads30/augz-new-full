@@ -13,6 +13,7 @@ use App\Services\Registry\Presenter;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Storage;
 use Symfony\Component\HttpFoundation\StreamedResponse;
 
@@ -46,8 +47,27 @@ class RegistryController extends Controller
                 'regions'    => (clone $active)->whereNotNull('region')->distinct()->count('region'),
                 'industries' => (clone $active)->where('type', 'company')->whereNotNull('industry')->distinct()->count('industry'),
             ],
+            // сколько действующих компаний в каждой отрасли / регионе — для страниц отраслей и регионов
+            'facets' => [
+                'industry' => self::facet('industry'),
+                'region'   => self::facet('region'),
+            ],
             'updated_at' => $updated ? substr($updated, 0, 10) : null,
         ]);
+    }
+
+    /** {код: число действующих компаний}; доп. отрасли тоже считаются. */
+    private static function facet(string $col): array
+    {
+        $q = Member::currentlyActive()->published()->where('type', 'company');
+        $out = (clone $q)->whereNotNull($col)->select($col, DB::raw('count(*) as n'))->groupBy($col)->pluck('n', $col)->map(fn ($n) => (int) $n)->all();
+        if ($col === 'industry') {
+            foreach ((clone $q)->whereNotNull('industries_extra')->get(['industry', 'industries_extra']) as $m) {
+                foreach (array_diff($m->industries_extra ?? [], [$m->industry]) as $code) $out[$code] = ($out[$code] ?? 0) + 1;
+            }
+        }
+        arsort($out);
+        return $out;
     }
 
     /** Общий конструктор списка: поиск, фильтры, статус, сортировка. */
@@ -159,8 +179,7 @@ class RegistryController extends Controller
     /** Номер свидетельства в каноническом виде: «dxu 2026 153» → DXU-2026-0153. */
     private static function normalizeNumber(string $s): ?string
     {
-        if (! preg_match('/^\s*DXU[\s\-_]*(\d{4})[\s\-_]*(\d{1,6})\s*$/i', $s, $m)) return null;
-        return sprintf('DXU-%s-%s', $m[1], str_pad(ltrim($m[2], '0') ?: '0', 4, '0', STR_PAD_LEFT));
+        return Member::normalizeNumber($s);
     }
 
     /**
@@ -207,6 +226,9 @@ class RegistryController extends Controller
             'companies' => $members->where('type', 'company')->map(fn ($m) => ['slug' => $m->slug, 'updated_at' => $m->updated_at?->toIso8601String()])->values(),
             'people'    => $members->where('type', 'person')->map(fn ($m) => ['slug' => $m->slug, 'updated_at' => $m->updated_at?->toIso8601String()])->values(),
             'partners'  => $this->publicPartners()->map(fn ($p) => ['slug' => $p->slug, 'updated_at' => $p->updated_at?->toIso8601String()])->values(),
+            // страницы отраслей и регионов — только где есть действующие компании
+            'industries' => array_keys(self::facet('industry')),
+            'regions'    => array_keys(self::facet('region')),
         ]);
     }
 

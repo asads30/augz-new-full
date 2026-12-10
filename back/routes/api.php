@@ -266,10 +266,21 @@ Route::prefix('registry')->group(function () {
     Route::post('/reports', [RegistryController::class, 'report'])->middleware('throttle:registry-report');
 });
 
+// открытый JSON-API реестра (выключен, пока REGISTRY_OPEN_API не включён; ключи — REGISTRY_OPEN_API_KEYS)
+Route::middleware([\App\Http\Middleware\RegistryOpenApi::class, 'throttle:registry-open'])->prefix('registry/open/v1')->group(function () {
+    Route::get('/members', [\App\Http\Controllers\Api\Registry\OpenApiController::class, 'members']);
+    Route::get('/members/{number}', [\App\Http\Controllers\Api\Registry\OpenApiController::class, 'member']);
+    Route::get('/check', [\App\Http\Controllers\Api\Registry\OpenApiController::class, 'check']);
+});
+
 Route::middleware(['auth:sanctum', 'role:admin,registry', \App\Http\Middleware\RussianValidation::class])->prefix('admin/registry')->group(function () {
     Route::get('/members', [RegistryMemberController::class, 'index']);
     Route::post('/members', [RegistryMemberController::class, 'store']);
     Route::get('/members/lookup-companies', [RegistryMemberController::class, 'lookupCompanies']);
+    Route::get('/import/template', [\App\Http\Controllers\Api\Admin\Registry\ImportController::class, 'template']);
+    Route::post('/import', [\App\Http\Controllers\Api\Admin\Registry\ImportController::class, 'import']);
+    Route::get('/export', [\App\Http\Controllers\Api\Admin\Registry\ImportController::class, 'export']);
+    Route::get('/reports/export', [\App\Http\Controllers\Api\Admin\Registry\ImportController::class, 'reports']);
     Route::get('/members/{member}', [RegistryMemberController::class, 'show']);
     Route::put('/members/{member}', [RegistryMemberController::class, 'update']);
     Route::delete('/members/{member}', [RegistryMemberController::class, 'destroy']);

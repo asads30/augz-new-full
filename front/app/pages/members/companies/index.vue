@@ -2,6 +2,7 @@
   <div>
     <RegistryHero active="companies" :lead="t('registry.companies_lead')" />
     <RegistryMemberList type="company" />
+    <RegistryFacetLinks />
   </div>
 </template>
 
