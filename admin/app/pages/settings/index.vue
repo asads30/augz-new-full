@@ -133,7 +133,7 @@
             Счётчики начинают работать на сайте сразу после сохранения.
             Цели для Метрики и ключевые события для GA4 — идентификаторы:
             <code>complaint_submit</code>, <code>membership_submit</code>, <code>lead_submit</code>, <code>question_submit</code>,
-            <code>shop_request</code>, <code>purchase</code>, <code>callback_request</code>, <code>phone_click</code>, <code>telegram_click</code>, <code>cta_click</code>.
+            <code>shop_request</code>, <code>purchase</code>, <code>callback_request</code>, <code>event_register</code>, <code>phone_click</code>, <code>telegram_click</code>, <code>cta_click</code>.
             Вебвизор выключен: он записывает ввод в формы, а это персональные данные.
           </p>
         </div>

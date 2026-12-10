@@ -4,6 +4,7 @@
   <HomeServices />
   <HomeComplaint />
   <SectionNews />
+  <HomeEvents />
   <HomeMembership />
   <SectionStats />
   <HomeShop />

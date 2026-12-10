@@ -3,10 +3,14 @@
 
 type Seo = { title: string; description: string }
 type Pages = 'home' | 'about' | 'membership' | 'tenderzone' | 'contacts' | 'news' | 'markets' | 'report' | 'services'
-  | 'registry_companies' | 'registry_people' | 'partners' | 'verify'
+  | 'registry_companies' | 'registry_people' | 'partners' | 'verify' | 'events'
 
 export const SEO: Record<'ru' | 'uz' | 'en', Record<Pages, Seo>> = {
   ru: {
+    events: {
+      title: 'Мероприятия и вебинары по госзакупкам — АУГЗ',
+      description: 'Вебинары, семинары и обучение по государственным закупкам Узбекистана от экспертов ассоциации. Расписание и онлайн-запись.',
+    },
     registry_companies: {
       title: 'Реестр членов ассоциации — юридические лица | АУГЗ',
       description: 'Компании — действующие члены Ассоциации участников госзакупок Узбекистана. Проверка членства по ИНН или номеру свидетельства.',
@@ -61,6 +65,10 @@ export const SEO: Record<'ru' | 'uz' | 'en', Record<Pages, Seo>> = {
     },
   },
   uz: {
+    events: {
+      title: "Davlat xaridlari bo'yicha tadbirlar va vebinarlar — DXIU",
+      description: "Uyushma ekspertlaridan davlat xaridlari bo'yicha vebinarlar, seminarlar va o'quv mashg'ulotlari. Jadval va onlayn ro'yxatdan o'tish.",
+    },
     registry_companies: {
       title: "Uyushma a'zolari reyestri — yuridik shaxslar | DXIU",
       description: "Davlat xaridlari ishtirokchilari uyushmasining amaldagi a'zo kompaniyalari. A'zolikni STIR yoki guvohnoma raqami bo'yicha tekshirish.",
@@ -115,6 +123,10 @@ export const SEO: Record<'ru' | 'uz' | 'en', Record<Pages, Seo>> = {
     },
   },
   en: {
+    events: {
+      title: 'Public procurement events and webinars — AUGZ',
+      description: 'Webinars, seminars and training on public procurement in Uzbekistan by the association’s experts. Schedule and online registration.',
+    },
     registry_companies: {
       title: 'Register of association members — companies | AUGZ',
       description: 'Companies that are current members of the Association of Public Procurement Participants of Uzbekistan. Verify by TIN or certificate number.',

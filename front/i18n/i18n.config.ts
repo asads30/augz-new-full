@@ -2,6 +2,7 @@ import { shopMessages } from './shop'
 import { registryMessages } from './registry'
 import { homeMessages } from './home'
 import { cookieMessages } from './analytics'
+import { eventsMessages } from './events'
 
 export default defineI18nConfig(() => ({
   legacy: false,
@@ -11,6 +12,7 @@ export default defineI18nConfig(() => ({
       registry: registryMessages.ru,
       landing: homeMessages.ru,
       cookie: cookieMessages.ru,
+      events_page: eventsMessages.ru,
       lang: {
         ru: 'RU',
         uz: 'UZ',
@@ -555,6 +557,7 @@ export default defineI18nConfig(() => ({
       registry: registryMessages.uz,
       landing: homeMessages.uz,
       cookie: cookieMessages.uz,
+      events_page: eventsMessages.uz,
       lang: {
         ru: 'RU',
         uz: 'UZ',
@@ -1098,6 +1101,7 @@ export default defineI18nConfig(() => ({
       registry: registryMessages.en,
       landing: homeMessages.en,
       cookie: cookieMessages.en,
+      events_page: eventsMessages.en,
       lang: {
         ru: 'RU',
         uz: 'UZ',

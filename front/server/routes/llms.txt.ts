@@ -19,6 +19,7 @@ export default defineEventHandler(async (event) => {
     $fetch<any>(`${api}/settings`).catch(() => ({})),
     $fetch<any>(`${api}/page/home`).catch(() => ({})),
   ])
+  const upcomingEvents = await $fetch<{ data: any[] }>(`${api}/events?scope=upcoming&limit=10`).then(r => r.data).catch(() => [])
   const phone = settings?.contacts?.phone ?? '+998 55 503 12 21'
   const email = settings?.contacts?.email ?? 'info@augz.uz'
   const sum = (n: number) => `${n.toLocaleString('ru-RU').replace(/ /g, ' ')} UZS`
@@ -46,6 +47,7 @@ export default defineEventHandler(async (event) => {
     `- [Торговые площадки](${site}/markets): каталог закупочных платформ Узбекистана`,
     `- [Нормативные документы](${site}/regulations): законы и постановления о госзакупках`,
     `- [Новости](${site}/news): новости и аналитика госзакупок`,
+    `- [Мероприятия и вебинары](${site}/events): расписание вебинаров, семинаров и обучения, онлайн-запись`,
     `- [TenderZone](${site}/tenderzone): платформа для участников тендеров`,
     ...(shopPublic ? [`- [Магазин](${site}/shop): книги и мерч ассоциации`] : []),
     `- [Контакты](${site}/contacts)`,
@@ -57,6 +59,17 @@ export default defineEventHandler(async (event) => {
     for (const p of products) {
       const variants = p.variants.filter((v: any) => v.in_stock).map((v: any) => `${fmt(v)} — ${sum(v.price)}`).join('; ')
       lines.push(`- [${(p.title as L10n).ru}](${site}/shop#${p.slug}): ${variants || 'нет в наличии'}`)
+    }
+    lines.push('')
+  }
+
+  if (upcomingEvents.length) {
+    lines.push('## Ближайшие мероприятия', '')
+    const fmt = new Intl.DateTimeFormat('ru-RU', { timeZone: 'Asia/Tashkent', day: 'numeric', month: 'long', year: 'numeric', hour: '2-digit', minute: '2-digit' })
+    const kind: Record<string, string> = { online: 'онлайн', offline: 'очно', hybrid: 'очно и онлайн' }
+    for (const e of upcomingEvents) {
+      const price = e.price ? `${Number(e.price).toLocaleString('ru-RU').replace(/\u00a0/g, ' ')} сум` : 'бесплатно'
+      lines.push(`- [${e.title?.ru}](${site}/events/${e.slug}): ${fmt.format(new Date(e.starts_at))} (Ташкент), ${kind[e.format] ?? e.format}, ${price}`)
     }
     lines.push('')
   }

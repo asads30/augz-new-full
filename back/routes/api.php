@@ -27,6 +27,8 @@ use App\Http\Controllers\Api\TradingPlatformController;
 use App\Http\Controllers\Api\ComplaintController;
 use App\Http\Controllers\Api\Admin\ComplaintController as AdminComplaintController;
 use App\Http\Controllers\Api\RegulatoryDocumentController;
+use App\Http\Controllers\Api\EventController;
+use App\Http\Controllers\Api\Admin\EventController as AdminEventController;
 use App\Http\Controllers\Api\Admin\RegulatoryDocumentController as AdminRegulatoryDocumentController;
 use App\Http\Controllers\Api\SettingsController;
 use App\Http\Controllers\Api\Admin\SettingsController as AdminSettingsController;
@@ -80,6 +82,12 @@ Route::get('/seo/indexnow-key', fn () => response(\App\Services\Seo\IndexNow::ke
 Route::get('/footer', [FooterController::class, 'index']);
 Route::get('/navbar', [NavbarController::class, 'index']);
 Route::get('/regulatory-documents', [RegulatoryDocumentController::class, 'index']);
+
+// Мероприятия и вебинары
+Route::get('/events', [EventController::class, 'index']);
+Route::get('/events/{slug}', [EventController::class, 'show']);
+Route::get('/events/{slug}/ics', [EventController::class, 'ics']);
+Route::post('/events/{slug}/register', [EventController::class, 'register'])->middleware('throttle:10,1');
 Route::post('/complaints', [ComplaintController::class, 'store']);
 Route::get('/complaints/stats', [ComplaintController::class, 'stats']);
 Route::get('/complaints/track/{code}', [ComplaintController::class, 'track']);
@@ -167,6 +175,16 @@ Route::middleware(['auth:sanctum', 'role:admin,manager'])->prefix('admin')->grou
     Route::post('/regulatory-documents', [AdminRegulatoryDocumentController::class, 'store']);
     Route::put('/regulatory-documents/{regulatoryDocument}', [AdminRegulatoryDocumentController::class, 'update']);
     Route::delete('/regulatory-documents/{regulatoryDocument}', [AdminRegulatoryDocumentController::class, 'destroy']);
+
+    Route::get('/events', [AdminEventController::class, 'index']);
+    Route::post('/events', [AdminEventController::class, 'store']);
+    Route::get('/events/{event}', [AdminEventController::class, 'show']);
+    Route::put('/events/{event}', [AdminEventController::class, 'update']);
+    Route::delete('/events/{event}', [AdminEventController::class, 'destroy']);
+    Route::get('/events/{event}/registrations', [AdminEventController::class, 'registrations']);
+    Route::get('/events/{event}/registrations.csv', [AdminEventController::class, 'export']);
+    Route::patch('/event-registrations/{registration}', [AdminEventController::class, 'updateRegistration']);
+    Route::delete('/event-registrations/{registration}', [AdminEventController::class, 'destroyRegistration']);
 
     Route::get('/complaints', [AdminComplaintController::class, 'index']);
     Route::get('/complaints/{complaint}', [AdminComplaintController::class, 'show']);

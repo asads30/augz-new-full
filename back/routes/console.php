@@ -208,3 +208,12 @@ Artisan::command('seo:indexnow {--all : главная, разделы и все
     $n = count(IndexNow::urls($paths));
     in_array($code, [200, 202], true) ? $this->info("IndexNow принял {$n} адресов (HTTP {$code})") : $this->error("IndexNow: HTTP {$code}, см. laravel.log");
 })->purpose('Сообщить Bing/Yandex (IndexNow) о страницах сайта — новости отправляются автоматически при публикации');
+
+// Мероприятия: персональные данные записавшихся не храним дольше нужного — через 6 месяцев после события удаляем
+Artisan::command('events:prune {--months=6}', function () {
+    $months = (int) $this->option('months');
+    $ids = \App\Models\Event::whereRaw("COALESCE(ends_at, starts_at) < ?", [now()->subMonths($months)])->pluck('id');
+    $n = \App\Models\EventRegistration::whereIn('event_id', $ids)->delete();
+    $this->info("Удалено записей: {$n}");
+})->purpose('Удалить записи участников прошедших мероприятий старше N месяцев');
+Schedule::command('events:prune')->monthlyOn(1, '03:00')->timezone('Asia/Tashkent')->name('events-prune')->withoutOverlapping();

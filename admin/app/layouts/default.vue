@@ -114,6 +114,7 @@ const dynamicLinks = [
   { to: '/markets',     icon: 'i-lucide-building-2',     label: 'Торг. площадки' },
   { to: '/services',    icon: 'i-lucide-layers',         label: 'Услуги' },
   { to: '/news',        icon: 'i-lucide-newspaper',      label: 'Новости' },
+  { to: '/events',      icon: 'i-lucide-calendar-days',  label: 'Мероприятия' },
   { to: '/videos',      icon: 'i-lucide-play-circle',    label: 'Видео' },
   { to: '/applications',icon: 'i-lucide-inbox',          label: 'Заявки' },
   { to: '/questions',   icon: 'i-lucide-message-circle', label: 'Вопросы' },

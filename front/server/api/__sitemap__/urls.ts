@@ -39,6 +39,15 @@ export default defineEventHandler(async () => {
     })
     .catch(() => [])
 
+  // мероприятия: страницы событий на трёх языках (список /events карта сайта находит сама)
+  const events = await $fetch<{ data: { slug: string; starts_at: string; is_past: boolean }[] }>(`${apiBase}/events?scope=all&limit=100`)
+    .then(r => (r.data ?? []).flatMap(e => LOCALES.map(prefix => ({
+      loc: `${prefix}/events/${e.slug}`,
+      changefreq: e.is_past ? 'yearly' as const : 'weekly' as const,
+      priority: e.is_past ? 0.4 : (prefix === '' ? 0.8 : 0.6),
+    }))))
+    .catch(() => [])
+
   try {
     const res = await $fetch<{ data: NewsItem[] }>(
       `${apiBase}/news?per_page=200&sort=newest`,
@@ -46,7 +55,7 @@ export default defineEventHandler(async () => {
 
     // Новости существуют на трёх языках, поэтому в карту сайта кладём все три адреса.
     // API отдаёт картинки по http — для карты сайта и структурированных данных нужен https.
-    return [...registry, ...(res.data ?? []).flatMap((article) =>
+    return [...registry, ...events, ...(res.data ?? []).flatMap((article) =>
       LOCALES.map((prefix) => ({
         loc: `${prefix}/news/${article.id}`,
         lastmod: article.published_at ?? undefined,
@@ -58,6 +67,6 @@ export default defineEventHandler(async () => {
       })),
     )]
   } catch {
-    return registry
+    return [...registry, ...events]
   }
 })
