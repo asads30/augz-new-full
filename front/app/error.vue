@@ -172,7 +172,7 @@
     <!-- Footer strip -->
     <div class="border-t border-gray-200 bg-white">
       <div class="container mx-auto px-4 py-5 flex flex-col sm:flex-row items-center justify-between gap-3">
-        <span class="text-xs text-gray-400">{{ t('footer.copyright') }}</span>
+        <span class="text-xs text-gray-400">{{ t('footer.copyright', { year: new Date().getFullYear() }) }}</span>
         <div class="flex items-center gap-4">
           <a href="tel:+998555031221" class="flex items-center gap-1.5 text-xs text-gray-500 hover:text-(--theme-color) transition-colors">
             <Icon name="mdi:phone" class="w-3.5 h-3.5" />

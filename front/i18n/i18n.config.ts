@@ -193,7 +193,7 @@ export default defineI18nConfig(() => ({
       footer: {
         tagline: 'Ассоциация участников государственных закупок',
         description: 'Мы работаем для создания прозрачной, эффективной и конкурентной системы государственных закупок в Узбекистане.',
-        copyright: '© 2025 Ассоциация участников государственных закупок (AUGZ). Все права защищены.',
+        copyright: '© {year} Ассоциация участников государственных закупок (AUGZ). Все права защищены.',
         privacy: 'Политика конфиденциальности',
         appeals_rules: 'Правила обращений',
         sitemap: 'Карта сайта',
@@ -737,7 +737,7 @@ export default defineI18nConfig(() => ({
       footer: {
         tagline: 'Davlat xaridlari ishtirokchilari uyushmasi',
         description: "O'zbekistonda shaffof, samarali va raqobatbardosh davlat xaridlari tizimini yaratish uchun ishlayapmiz.",
-        copyright: "© 2025 Davlat xaridlari ishtirokchilari uyushmasi (AUGZ). Barcha huquqlar himoyalangan.",
+        copyright: "© {year} Davlat xaridlari ishtirokchilari uyushmasi (AUGZ). Barcha huquqlar himoyalangan.",
         privacy: 'Maxfiylik siyosati',
         appeals_rules: 'Murojaatlar qoidalari',
         sitemap: 'Sayt xaritasi',
@@ -1280,7 +1280,7 @@ export default defineI18nConfig(() => ({
       footer: {
         tagline: 'Association of Public Procurement Participants',
         description: 'We work to create a transparent, efficient and competitive public procurement system in Uzbekistan.',
-        copyright: '© 2025 Association of Public Procurement Participants (AUGZ). All rights reserved.',
+        copyright: '© {year} Association of Public Procurement Participants (AUGZ). All rights reserved.',
         privacy: 'Privacy policy',
         appeals_rules: 'Appeals rules',
         sitemap: 'Sitemap',

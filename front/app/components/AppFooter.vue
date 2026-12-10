@@ -8,6 +8,21 @@
             <Logo variant="sm"/>
           </div>
           <p class="text-sm text-gray-500 leading-relaxed max-w-xs">{{ lt(footer?.description) }}</p>
+          <!-- соцсети: админка → Настройки → Социальные сети -->
+          <ul v-if="socials.length" class="flex items-center gap-2">
+            <li v-for="s in socials" :key="s.id">
+              <a
+                :href="s.url"
+                target="_blank"
+                rel="noopener"
+                :aria-label="s.name"
+                :title="s.handle ? `${s.name} ${s.handle}` : s.name"
+                class="grid h-10 w-10 place-items-center rounded-full border border-gray-200 bg-white text-gray-500 transition-colors hover:border-(--theme-color) hover:bg-(--theme-color) hover:text-white"
+              >
+                <Icon :name="s.icon || 'mdi:link'" class="h-5 w-5" />
+              </a>
+            </li>
+          </ul>
         </div>
 
         <div v-for="col in footerColumns" :key="col.id" class="flex flex-col gap-3">
@@ -29,7 +44,7 @@
 
     <div class="border-t border-gray-200">
       <div class="container mx-auto px-4 py-5 flex flex-col sm:flex-row items-center justify-between gap-3">
-        <span class="text-xs text-gray-400">{{ t('footer.copyright') }}</span>
+        <span class="text-xs text-gray-400">{{ t('footer.copyright', { year }) }}</span>
         <div class="flex gap-6">
           <NuxtLink :to="localePath('/privacy')" class="text-xs text-gray-400 hover:text-gray-700 transition-colors">{{ t('footer.privacy') }}</NuxtLink>
           <NuxtLink :to="localePath('/appeals-rules')" class="text-xs text-gray-400 hover:text-gray-700 transition-colors">{{ t('footer.appeals_rules') }}</NuxtLink>
@@ -60,6 +75,9 @@ const pageContent = usePageContent()
 const lt = useLocaleText()
 
 const footer = computed(() => pageContent.value?.footer)
+const year = new Date().getFullYear()
+const settings = useSettings()
+const socials = computed(() => (settings.value?.socials ?? []).filter(s => /^https?:\/\//.test(s.url ?? '')))
 
 const config = useRuntimeConfig()
 
