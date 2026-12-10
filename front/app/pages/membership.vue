@@ -2,7 +2,7 @@
   <div>
     <Membership/>
     <!-- ссылки на реестры членов -->
-    <section class="bg-gray-50 pb-16 md:pb-24">
+    <section class="bg-gray-50 py-12 md:py-16">
       <div class="container mx-auto px-4">
         <div class="grid gap-3 md:grid-cols-3 md:gap-4">
           <NuxtLink v-for="l in links" :key="l.to" :to="localePath(l.to)" class="group flex items-center gap-4 rounded-2xl border border-gray-100 bg-white p-5 shadow-xs transition hover:border-(--theme-color)/40 hover:shadow-md">

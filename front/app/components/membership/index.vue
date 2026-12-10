@@ -95,7 +95,7 @@
             <!-- Diagonal cut top -->
             <div class="absolute -top-0.5 left-0 right-0 h-16 bg-white border-y border-white" style="clip-path: polygon(0 0, 100% 0, 100% 0, 0 100%);" />
 
-            <div class="container mx-auto px-4 py-22 md:py-32 relative z-10">
+            <div class="container mx-auto px-4 py-16 md:py-24 relative z-10">
                 <div class="grid grid-cols-1 lg:grid-cols-2 gap-10 md:gap-16 items-center">
 
                     <!-- Left: copy -->
@@ -224,13 +224,13 @@
         <MembershipAskQuestionModal v-model="askModalOpen" />
 
         <!-- CTA финальный -->
-        <section class="relative overflow-hidden bg-[#0f1117]">
+        <section class="relative overflow-hidden bg-[#0f1117] border-t border-white/10">
             <!-- Texture lines -->
             <div class="absolute inset-0 cta-grid-texture pointer-events-none opacity-30" />
             <!-- Orange glow center -->
             <div class="absolute inset-0 pointer-events-none" style="background: radial-gradient(ellipse 70% 60% at 50% 100%, rgba(209,131,44,0.18) 0%, transparent 70%);" />
 
-            <div class="relative z-10 container mx-auto px-4 py-16 md:py-32 text-center flex flex-col items-center gap-5 md:gap-8">
+            <div class="relative z-10 container mx-auto px-4 py-16 md:py-24 text-center flex flex-col items-center gap-5 md:gap-8">
                 <!-- Badge -->
                 <div class="inline-flex items-center gap-2 border border-white/10 bg-white/5 backdrop-blur-sm rounded-full px-4 py-1.5 md:px-5 md:py-2">
                     <span class="w-2 h-2 rounded-full bg-(--theme-color) animate-pulse" />
