@@ -9,10 +9,10 @@
         <h2 id="home-complaint-heading" class="mt-5 text-3xl font-black leading-tight text-white md:text-5xl">{{ t('landing.complaint_title') }}</h2>
         <p class="mt-5 max-w-xl text-base leading-relaxed text-white/70 md:text-lg">{{ t('landing.complaint_text') }}</p>
         <div class="mt-8 flex flex-col gap-3 sm:flex-row">
-          <NuxtLink :to="localePath('/report')" class="inline-flex items-center justify-center gap-2 rounded-lg bg-(--theme-color) px-7 py-3.5 text-base font-semibold text-white transition hover:brightness-110">
+          <NuxtLink :to="localePath('/report')" @click="cta('/report')" class="inline-flex items-center justify-center gap-2 rounded-lg bg-(--theme-color) px-7 py-3.5 text-base font-semibold text-white transition hover:brightness-110">
             <Icon name="heroicons:megaphone" class="h-5 w-5" /> {{ t('landing.complaint_btn') }}
           </NuxtLink>
-          <NuxtLink :to="localePath('/appeals-rules')" class="inline-flex items-center justify-center rounded-lg border border-white/20 px-7 py-3.5 text-base font-semibold text-white/90 transition hover:border-white/50 hover:text-white">
+          <NuxtLink :to="localePath('/appeals-rules')" @click="cta('/appeals-rules')" class="inline-flex items-center justify-center rounded-lg border border-white/20 px-7 py-3.5 text-base font-semibold text-white/90 transition hover:border-white/50 hover:text-white">
             {{ t('landing.complaint_rules') }}
           </NuxtLink>
         </div>
@@ -37,5 +37,6 @@
 <script setup lang="ts">
 const { t } = useI18n()
 const localePath = useLocalePath()
+const cta = (target: string) => track('cta_click', { location: 'home_complaint', target })
 const steps = [{ icon: 'heroicons:pencil-square' }, { icon: 'heroicons:paper-clip' }, { icon: 'heroicons:check-badge' }]
 </script>

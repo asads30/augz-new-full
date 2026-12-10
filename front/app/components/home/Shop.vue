@@ -7,7 +7,7 @@
           <h2 id="home-shop-heading" class="mt-2 text-3xl font-black uppercase leading-none tracking-tight md:text-4xl">{{ t('landing.books_title') }}</h2>
           <p class="mt-4 text-base leading-relaxed text-gray-500 md:text-lg">{{ t('landing.books_sub') }}</p>
         </div>
-        <NuxtLink :to="localePath('/shop')" class="inline-flex shrink-0 items-center gap-2 font-semibold text-(--theme-color) hover:underline">
+        <NuxtLink :to="localePath('/shop')" @click="cta('/shop')" class="inline-flex shrink-0 items-center gap-2 font-semibold text-(--theme-color) hover:underline">
           {{ t('landing.books_all') }} <Icon name="heroicons:arrow-right" class="h-4 w-4" />
         </NuxtLink>
       </div>
@@ -17,6 +17,7 @@
           v-for="p in items"
           :key="p.slug"
           :to="{ path: localePath('/shop'), hash: `#${p.slug}` }"
+          @click="cta(`/shop#${p.slug}`)"
           class="group flex flex-col overflow-hidden rounded-2xl border border-gray-100 bg-white transition-shadow hover:shadow-lg"
         >
           <div class="relative bg-gray-50">
@@ -48,6 +49,7 @@ import type { ShopProduct, ShopSettings } from '~/composables/useShop'
 const { t } = useI18n()
 const lt = useLocaleText()
 const localePath = useLocalePath()
+const cta = (target: string) => track('cta_click', { location: 'home_shop', target })
 const money = useShopMoney()
 const { base } = useShopApi()
 

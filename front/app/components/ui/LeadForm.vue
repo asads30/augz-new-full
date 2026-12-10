@@ -135,6 +135,7 @@ async function submit(type: 'free' | 'demo') {
       },
     })
     sent.value = true
+    track('lead_submit', { source: props.source, type })
   } catch (e: any) {
     const errs = e?.data?.errors
     serverError.value = errs

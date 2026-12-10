@@ -384,6 +384,7 @@ async function submitForm() {
       },
     })
     submitted.value = true
+    track('question_submit', { form: 'contacts' })
     Object.assign(contactForm, { name: '', phone: '', email: '', subject: '', message: '' })
     Object.assign(formErrors, { name: '', phone: '', message: '' })
   } catch (e: any) {

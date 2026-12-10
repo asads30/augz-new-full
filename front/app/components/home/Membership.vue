@@ -6,10 +6,10 @@
         <h2 id="home-membership-heading" class="mt-2 text-3xl font-black uppercase leading-none tracking-tight md:text-4xl">{{ t('landing.membership_title') }}</h2>
         <p class="mt-5 text-base leading-relaxed text-gray-600 md:text-lg">{{ t('landing.membership_text') }}</p>
         <div class="mt-8 flex flex-col gap-3 sm:flex-row">
-          <NuxtLink :to="{ path: localePath('/membership'), hash: '#form' }" class="inline-flex items-center justify-center gap-2 rounded-lg bg-(--theme-color) px-7 py-3.5 text-base font-semibold text-white shadow-sm transition hover:brightness-110">
+          <NuxtLink :to="{ path: localePath('/membership'), hash: '#form' }" @click="cta('/membership#form')" class="inline-flex items-center justify-center gap-2 rounded-lg bg-(--theme-color) px-7 py-3.5 text-base font-semibold text-white shadow-sm transition hover:brightness-110">
             {{ t('landing.membership_btn') }} <Icon name="heroicons:arrow-right" class="h-4 w-4" />
           </NuxtLink>
-          <NuxtLink :to="localePath('/membership')" class="inline-flex items-center justify-center rounded-lg border border-gray-200 px-7 py-3.5 text-base font-semibold text-gray-800 transition hover:border-(--theme-color) hover:text-(--theme-color)">
+          <NuxtLink :to="localePath('/membership')" @click="cta('/membership')" class="inline-flex items-center justify-center rounded-lg border border-gray-200 px-7 py-3.5 text-base font-semibold text-gray-800 transition hover:border-(--theme-color) hover:text-(--theme-color)">
             {{ t('landing.membership_more') }}
           </NuxtLink>
         </div>
@@ -33,6 +33,7 @@
 const { t } = useI18n()
 const lt = useLocaleText()
 const localePath = useLocalePath()
+const cta = (target: string) => track('cta_click', { location: 'home_membership', target })
 const config = useRuntimeConfig()
 
 const { data } = await useFetch<{ content: any }>(`${config.public.apiBase}/page/membership`, { key: 'home-membership' })

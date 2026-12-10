@@ -66,6 +66,7 @@ async function send() {
       body: { subject: props.subject, slug: props.slug, kind: kind.value, message: message.value, contact: contact.value, ...(website.value ? { website: website.value } : {}) },
     })
     sent.value = true
+    track('registry_report', { kind: kind.value })
     message.value = ''
   } catch {
     error.value = t('registry.report_error')

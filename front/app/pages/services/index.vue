@@ -556,6 +556,7 @@ async function submitCtaForm() {
       body: { ...ctaForm, source: 'services-page' },
     })
     ctaSent.value = true
+    track('lead_submit', { source: 'services-page' })
   } catch (e: any) {
     const errs = e?.data?.errors
     ctaServerError.value = errs

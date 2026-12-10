@@ -1,5 +1,7 @@
 export interface SiteSettings {
   logo_desc?: { ru: string; uz: string; en: string }
+  /** счётчики: админка → Настройки → Аналитика (подключает plugins/analytics.client.ts) */
+  analytics?: { ga4_id?: string; ym_id?: string; gtm_id?: string }
   contacts: {
     phone: string
     email: string

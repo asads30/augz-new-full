@@ -307,6 +307,7 @@ async function submit() {
       },
     })
     sent.value = true
+    track('question_submit', { form: 'membership' })
     setTimeout(() => {
       sent.value = false
       emit('update:modelValue', false)

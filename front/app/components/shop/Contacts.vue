@@ -6,7 +6,7 @@
         <h2 class="mt-3 text-3xl md:text-4xl font-black uppercase tracking-tight">{{ t('shop.contact_title') }}</h2>
         <ul class="mt-8 space-y-3">
           <li v-for="p in settings.phones" :key="p">
-            <a :href="telHref(p)" class="group inline-flex items-center gap-3 text-2xl font-bold tracking-tight tabular-nums" @click="track('phone_click', { phone: p })">
+            <a :href="telHref(p)" class="group inline-flex items-center gap-3 text-2xl font-bold tracking-tight tabular-nums">
               <span class="grid w-10 h-10 place-items-center rounded-full bg-orange-50 text-(--theme-color) transition group-hover:bg-(--theme-color) group-hover:text-white">
                 <Icon name="heroicons:phone" class="w-4 h-4" />
               </span>
@@ -15,7 +15,7 @@
           </li>
         </ul>
         <div class="mt-6 flex flex-wrap items-center gap-x-6 gap-y-3 text-sm">
-          <a :href="`https://t.me/${settings.telegram.replace('@', '')}`" target="_blank" rel="noopener" class="inline-flex items-center gap-2 font-semibold text-(--theme-color) hover:opacity-80" @click="track('telegram_click')">
+          <a :href="`https://t.me/${settings.telegram.replace('@', '')}`" target="_blank" rel="noopener" class="inline-flex items-center gap-2 font-semibold text-(--theme-color) hover:opacity-80">
             <Icon name="simple-icons:telegram" class="w-4 h-4" /> {{ t('shop.telegram') }}
           </a>
           <span class="inline-flex items-center gap-2 text-gray-500"><Icon name="heroicons:clock" class="w-4 h-4" /> {{ t('shop.hours') }}</span>

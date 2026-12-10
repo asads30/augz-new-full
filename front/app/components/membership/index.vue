@@ -375,6 +375,7 @@ async function submitApplication() {
             body: { ...appForm },
         })
         appSent.value = true
+        track('membership_submit')
         Object.assign(appForm, { name: '', organization: '', phone: '', email: '' })
         setTimeout(() => { appSent.value = false }, 3500)
     } catch (e: any) {

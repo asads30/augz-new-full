@@ -7,7 +7,7 @@
           <h2 id="home-services-heading" class="mt-2 text-3xl font-black uppercase leading-none tracking-tight md:text-4xl">{{ t('landing.services_title') }}</h2>
           <p class="mt-4 text-base leading-relaxed text-gray-500 md:text-lg">{{ t('landing.services_sub') }}</p>
         </div>
-        <NuxtLink :to="localePath('/services')" class="inline-flex shrink-0 items-center gap-2 font-semibold text-(--theme-color) hover:underline">
+        <NuxtLink :to="localePath('/services')" @click="cta('/services')" class="inline-flex shrink-0 items-center gap-2 font-semibold text-(--theme-color) hover:underline">
           {{ t('landing.services_all') }} <Icon name="heroicons:arrow-right" class="h-4 w-4" />
         </NuxtLink>
       </div>
@@ -17,6 +17,7 @@
           v-for="c in cards"
           :key="c.category"
           :to="{ path: localePath('/services'), hash: `#${c.section}` }"
+          @click="cta(`/services#${c.section}`)"
           class="group flex flex-col rounded-2xl border border-gray-100 bg-gray-50 p-6 transition-all duration-300 hover:-translate-y-0.5 hover:border-(--theme-color)/30 hover:bg-white hover:shadow-lg md:p-7"
         >
           <span class="grid h-12 w-12 place-items-center rounded-xl bg-orange-50 text-(--theme-color) transition-colors group-hover:bg-(--theme-color) group-hover:text-white">
@@ -45,6 +46,7 @@ interface Service { id: number; category: string; title: { ru: string; uz?: stri
 const { t } = useI18n()
 const lt = useLocaleText()
 const localePath = useLocalePath()
+const cta = (target: string) => track('cta_click', { location: 'home_services', target })
 const config = useRuntimeConfig()
 
 // четыре основных направления; категории и якоря — как на странице /services

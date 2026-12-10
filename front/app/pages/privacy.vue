@@ -128,10 +128,23 @@
                 </div>
               </section>
 
-              <!-- 7 -->
-              <section class="bg-gray-50 rounded-xl p-6 border border-gray-100">
+              <!-- 7: cookie — только когда подключены счётчики (админка → Настройки → Аналитика) -->
+              <section v-if="analyticsOn" id="cookies">
                 <h2 class="flex items-center gap-3 text-lg font-bold text-gray-900 mb-4">
                   <span class="w-8 h-8 rounded-lg bg-(--theme-color) text-white text-sm font-bold flex items-center justify-center shrink-0">7</span>
+                  {{ t('cookie.privacy_title') }}
+                </h2>
+                <div class="pl-11 flex flex-col gap-3 text-sm text-gray-700 leading-relaxed">
+                  <p>{{ t('cookie.privacy_p1') }}</p>
+                  <p>{{ t('cookie.privacy_p2') }}</p>
+                  <p>{{ t('cookie.privacy_p3') }}</p>
+                </div>
+              </section>
+
+              <!-- контакты -->
+              <section class="bg-gray-50 rounded-xl p-6 border border-gray-100">
+                <h2 class="flex items-center gap-3 text-lg font-bold text-gray-900 mb-4">
+                  <span class="w-8 h-8 rounded-lg bg-(--theme-color) text-white text-sm font-bold flex items-center justify-center shrink-0">{{ analyticsOn ? 8 : 7 }}</span>
                   {{ t('privacy_page.s7_title') }}
                 </h2>
                 <div class="pl-11 flex flex-col gap-2 text-sm text-gray-700">
@@ -177,6 +190,7 @@
 <script setup lang="ts">
 const { t, tm } = useI18n()
 const localePath = useLocalePath()
+const analyticsOn = useAnalyticsOn()
 
 useSeoMeta({
   title: () => t('privacy_page.seo_title'),

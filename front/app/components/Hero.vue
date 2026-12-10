@@ -34,6 +34,7 @@
           <NuxtLink
             v-if="hero?.btn_primary"
             :to="target(hero.btn_primary.href, '/membership')"
+            @click="cta(hero.btn_primary.href)"
             class="inline-flex items-center justify-center gap-2 rounded-lg border border-transparent bg-(--theme-color) px-7 py-3.5 text-base font-semibold text-white shadow-sm transition hover:border-(--theme-color) hover:bg-white hover:text-(--theme-color)"
           >
             {{ lt(hero.btn_primary.label) }}
@@ -42,6 +43,7 @@
           <NuxtLink
             v-if="hero?.btn_secondary"
             :to="target(hero.btn_secondary.href, '/report')"
+            @click="cta(hero.btn_secondary.href)"
             class="inline-flex items-center justify-center rounded-lg border border-(--theme-color) bg-white/70 px-7 py-3.5 text-base font-semibold text-(--theme-color) backdrop-blur-sm transition hover:bg-(--theme-color) hover:text-white"
           >
             {{ lt(hero.btn_secondary.label) }}
@@ -61,6 +63,7 @@ const hero = computed(() => pageContent.value?.hero)
 const heroImage = useVerifiedImage(() => hero.value?.image)
 
 const localePath = useLocalePath()
+const cta = (target?: string) => track('cta_click', { location: 'hero', target })
 // было: querySelector('/about') — для путей кнопки молча не работали
 const target = (href: string | undefined, fallback: string) => {
   const h = (href || fallback).trim()

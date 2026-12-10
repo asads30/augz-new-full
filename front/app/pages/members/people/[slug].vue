@@ -62,8 +62,8 @@
             <div v-if="m.contacts" class="rounded-2xl border border-gray-100 bg-white p-5 shadow-xs">
               <h2 class="text-xs font-bold uppercase tracking-widest text-gray-400">{{ t('registry.contacts') }}</h2>
               <ul class="mt-3 flex flex-col gap-2.5 text-sm">
-                <li v-if="m.contacts.email"><a :href="`mailto:${m.contacts.email}`" class="inline-flex items-center gap-2 hover:text-(--theme-color)"><Icon name="heroicons:envelope" class="h-4 w-4 text-gray-400" />{{ m.contacts.email }}</a></li>
-                <li v-if="m.contacts.telegram"><a :href="m.contacts.telegram.startsWith('http') ? m.contacts.telegram : `https://t.me/${m.contacts.telegram.replace(/^@/, '')}`" target="_blank" rel="noopener nofollow" class="inline-flex items-center gap-2 hover:text-(--theme-color)"><Icon name="heroicons:paper-airplane" class="h-4 w-4 text-gray-400" />{{ m.contacts.telegram }}</a></li>
+                <li v-if="m.contacts.email"><a data-track="off" :href="`mailto:${m.contacts.email}`" class="inline-flex items-center gap-2 hover:text-(--theme-color)"><Icon name="heroicons:envelope" class="h-4 w-4 text-gray-400" />{{ m.contacts.email }}</a></li>
+                <li v-if="m.contacts.telegram"><a data-track="off" :href="m.contacts.telegram.startsWith('http') ? m.contacts.telegram : `https://t.me/${m.contacts.telegram.replace(/^@/, '')}`" target="_blank" rel="noopener nofollow" class="inline-flex items-center gap-2 hover:text-(--theme-color)"><Icon name="heroicons:paper-airplane" class="h-4 w-4 text-gray-400" />{{ m.contacts.telegram }}</a></li>
                 <li v-if="m.contacts.linkedin"><a :href="m.contacts.linkedin" target="_blank" rel="noopener nofollow" class="inline-flex items-center gap-2 hover:text-(--theme-color) break-all"><Icon name="heroicons:briefcase" class="h-4 w-4 shrink-0 text-gray-400" />LinkedIn</a></li>
               </ul>
             </div>

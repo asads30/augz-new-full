@@ -12,7 +12,7 @@
             <p class="mt-2 text-base leading-relaxed text-white/85 md:text-lg">{{ t('landing.tg_text') }}</p>
           </div>
         </div>
-        <a :href="url" target="_blank" rel="noopener" class="relative inline-flex shrink-0 items-center gap-2 rounded-lg bg-white px-7 py-3.5 text-base font-semibold text-[#1b7fb0] shadow-sm transition hover:bg-white/90" @click="onClick">
+        <a :href="url" target="_blank" rel="noopener" class="relative inline-flex shrink-0 items-center gap-2 rounded-lg bg-white px-7 py-3.5 text-base font-semibold text-[#1b7fb0] shadow-sm transition hover:bg-white/90">
           {{ t('landing.tg_btn') }}<span v-if="handle" class="font-normal text-[#1b7fb0]/70">{{ handle }}</span>
         </a>
       </div>
@@ -28,5 +28,4 @@ const settings = useSettings()
 const tg = computed(() => (settings.value?.socials ?? []).find((s: any) => s.id === 'telegram' || /t\.me\//.test(s.url ?? '')) as any)
 const url = computed(() => tg.value?.url as string | undefined)
 const handle = computed(() => (tg.value?.handle ? ` ${tg.value.handle}` : ''))
-const onClick = () => track('tg_subscribe_click', { location: 'home' })
 </script>

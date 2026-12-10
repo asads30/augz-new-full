@@ -144,7 +144,7 @@
         <!-- Телефоны менеджеров -->
         <div v-if="phones.length" class="mt-10 flex flex-wrap items-center gap-x-5 gap-y-2 border-t border-gray-200 pt-6 text-sm">
           <span class="text-gray-400">{{ t('shop.questions') }}</span>
-          <a v-for="p in phones" :key="p" :href="telHref(p)" class="inline-flex items-center gap-1.5 font-semibold tabular-nums hover:text-(--theme-color)" @click="track('phone_click', { phone: p })">
+          <a v-for="p in phones" :key="p" :href="telHref(p)" class="inline-flex items-center gap-1.5 font-semibold tabular-nums hover:text-(--theme-color)">
             <Icon name="heroicons:phone" class="w-4 h-4 text-(--theme-color)" /> {{ p }}
           </a>
         </div>

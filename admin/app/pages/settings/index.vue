@@ -107,6 +107,38 @@
         </div>
       </section>
 
+      <!-- ── ANALYTICS ── -->
+      <section class="mb-8">
+        <h2 class="text-xs font-bold uppercase tracking-widest text-gray-400 mb-4 flex items-center gap-2">
+          <UIcon name="i-lucide-chart-line" class="w-3.5 h-3.5" /> Аналитика
+        </h2>
+        <div class="bg-white dark:bg-gray-900 rounded-2xl border border-gray-200 dark:border-gray-800 p-6 flex flex-col gap-5">
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-5">
+            <UFormField label="Яндекс Метрика — номер счётчика" :error="analyticsErrors.ym_id || undefined" help="Цифры, например 98765432. metrika.yandex.ru → счётчик → Настройка">
+              <UInput v-model="form.analytics.ym_id" class="w-full" placeholder="98765432" inputmode="numeric" />
+            </UFormField>
+            <UFormField label="Google Analytics 4 — идентификатор потока" :error="analyticsErrors.ga4_id || undefined" help="Начинается с G-. analytics.google.com → Администратор → Потоки данных">
+              <UInput v-model="form.analytics.ga4_id" class="w-full" placeholder="G-XXXXXXXXXX" />
+            </UFormField>
+          </div>
+          <details class="text-sm">
+            <summary class="cursor-pointer text-gray-500">Google Tag Manager (не обязательно)</summary>
+            <div class="mt-4 grid grid-cols-1 sm:grid-cols-2 gap-5">
+              <UFormField label="GTM — ID контейнера" :error="analyticsErrors.gtm_id || undefined" help="GTM-XXXXXXX. Нужен, только если теги настраиваются в GTM; тогда GA4 и Метрику выше не заполняйте, чтобы не считать дважды">
+                <UInput v-model="form.analytics.gtm_id" class="w-full" placeholder="GTM-XXXXXXX" />
+              </UFormField>
+            </div>
+          </details>
+          <p class="text-xs text-gray-500 leading-relaxed">
+            Счётчики начинают работать на сайте сразу после сохранения.
+            Цели для Метрики и ключевые события для GA4 — идентификаторы:
+            <code>complaint_submit</code>, <code>membership_submit</code>, <code>lead_submit</code>, <code>question_submit</code>,
+            <code>shop_request</code>, <code>purchase</code>, <code>callback_request</code>, <code>phone_click</code>, <code>telegram_click</code>, <code>cta_click</code>.
+            Вебвизор выключен: он записывает ввод в формы, а это персональные данные.
+          </p>
+        </div>
+      </section>
+
       <!-- ── SOCIALS ── -->
       <section class="mb-8">
         <h2 class="text-xs font-bold uppercase tracking-widest text-gray-400 mb-4 flex items-center gap-2">
@@ -261,7 +293,22 @@ const form = reactive({
   hours:    { days: '', from: '', to: '' },
   socials:  [] as Social[],
   departments: [] as Department[],
+  analytics: { ym_id: '', ga4_id: '', gtm_id: '' },
 })
+
+// тот же формат проверяет сайт перед подключением счётчика (front/app/plugins/analytics.client.ts)
+const ANALYTICS_RE = { ym_id: /^\d{5,12}$/, ga4_id: /^G-[A-Z0-9]{4,16}$/, gtm_id: /^GTM-[A-Z0-9]{4,12}$/ } as const
+const analyticsErrors = reactive({ ym_id: '', ga4_id: '', gtm_id: '' })
+function validateAnalytics() {
+  let ok = true
+  for (const key of Object.keys(ANALYTICS_RE) as (keyof typeof ANALYTICS_RE)[]) {
+    const v = String(form.analytics[key] ?? '').trim()
+    form.analytics[key] = key === 'ym_id' ? v : v.toUpperCase()
+    analyticsErrors[key] = v && !ANALYTICS_RE[key].test(form.analytics[key]) ? 'Неверный формат' : ''
+    if (analyticsErrors[key]) ok = false
+  }
+  return ok
+}
 
 // Parses "lat, lng" from Google Maps / Yandex / plain coordinates
 function parseCoords() {
@@ -300,6 +347,7 @@ onMounted(async () => {
     if (data?.address)     Object.assign(form.address, data.address)
     if (data?.hours)       Object.assign(form.hours, data.hours)
     if (data?.socials)     form.socials = data.socials
+    if (data?.analytics)   Object.assign(form.analytics, data.analytics)
     if (data?.departments) {
       form.departments = data.departments.map((d: any) => ({
         ...d,
@@ -330,6 +378,10 @@ function removeDept(i: number) { form.departments.splice(i, 1) }
 async function save() {
   parseCoords()
   if (coordsError.value) return
+  if (!validateAnalytics()) {
+    saveError.value = 'Проверьте поля в разделе «Аналитика»'
+    return
+  }
   saving.value = true
   saveError.value = ''
   saved.value = false

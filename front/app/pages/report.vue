@@ -919,6 +919,7 @@ async function submitComplaint() {
     createdComplaint.value = res.data
     saveTrackCode(res.data.track_code, res.data.created_at)
     showSuccess.value = true
+    track('complaint_submit', { anonymous: form.anonymous })
     refreshStats()
   } catch {
     submitError.value = $t('report_page.err_submit')
