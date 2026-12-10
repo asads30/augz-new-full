@@ -14,6 +14,8 @@ class NavbarController extends Controller
         $links = NavbarLink::whereNull('parent_id')->with('children')->orderBy('position')
             // магазин скрыт до запуска (SHOP_PUBLIC=false) — пункт меню не отдаём
             ->when(! config('shop.public'), fn ($q) => $q->where('href', '!=', '/shop'))
+            // реестр скрыт до запуска (REGISTRY_PUBLIC=false) — пункт «Реестр» с подменю не отдаём
+            ->when(! config('registry.public'), fn ($q) => $q->where('href', '!=', '/members'))
             ->get();
 
         return NavbarLinkResource::collection($links);

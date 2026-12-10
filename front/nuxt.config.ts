@@ -37,10 +37,7 @@ export default defineNuxtConfig({
     exclude: ['/report', '/shop/pay/**', '/uz/shop/pay/**', '/en/shop/pay/**', '/members', '/uz/members', '/en/members', '/verify/**', '/uz/verify/**', '/en/verify/**'],
     urls: [
       { loc: '/shop', priority: 0.9, changefreq: 'weekly' },
-      { loc: '/members/companies', priority: 0.9, changefreq: 'daily' },
-      { loc: '/members/people', priority: 0.8, changefreq: 'weekly' },
-      { loc: '/partners', priority: 0.8, changefreq: 'monthly' },
-      { loc: '/verify', priority: 0.5, changefreq: 'yearly' },
+      // разделы реестра — в server/api/__sitemap__/urls.ts (только когда REGISTRY_PUBLIC)
       { loc: '/privacy', priority: 0.5, changefreq: 'yearly' },
       { loc: '/appeals-rules', priority: 0.5, changefreq: 'yearly' },
     ],

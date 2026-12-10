@@ -46,7 +46,8 @@ const pageContent = usePageContent()
 const lt = useLocaleText()
 const localePath = useLocalePath()
 const { data: registry } = await useRegistryMeta()
-const memberCount = computed(() => registry.value?.counts.companies ?? 0)
+// живой счётчик — только когда реестр запущен (REGISTRY_PUBLIC) и в нём есть компании
+const memberCount = computed(() => (registry.value?.public ? registry.value.counts.companies : 0) ?? 0)
 // пункт про компании-членов узнаём по иконке или подписи
 const isMembersItem = (item: any) => item.icon === 'heroicons:user-group' || /член|a'zo|member/i.test(String(item.label?.ru ?? '') + String(item.label?.en ?? ''))
 

@@ -50,6 +50,8 @@ const props = defineProps<{ active: 'companies' | 'people' | 'partners'; crumb?:
 const { t } = useI18n()
 const localePath = useLocalePath()
 const { data: meta } = await useRegistryMeta()
+// реестр ещё не запущен — все его страницы (шапка есть на каждой) закрыты от индексации
+if (meta.value && meta.value.public === false) useSeoMeta({ robots: 'noindex, nofollow' }, { tagPriority: 'high' })
 
 const tabs = computed(() => [
   { id: 'companies', path: '/members/companies', label: t('registry.tab_companies'), count: meta.value?.counts.companies },

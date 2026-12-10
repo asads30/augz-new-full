@@ -10,6 +10,8 @@ export interface RegistryMeta {
   /** действующие компании по отраслям / регионам: { код: число } */
   facets?: { industry: Record<string, number>; region: Record<string, number> }
   updated_at: string | null
+  /** false — реестр ещё не запущен (REGISTRY_PUBLIC): страницы noindex */
+  public?: boolean
 }
 
 export interface MemberListItem {

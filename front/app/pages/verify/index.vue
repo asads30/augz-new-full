@@ -20,5 +20,7 @@
 <script setup lang="ts">
 const { t } = useI18n()
 const localePath = useLocalePath()
-usePageSeo('verify')
+const { data: registryMeta } = await useRegistryMeta()
+// реестр ещё не запущен (REGISTRY_PUBLIC=false) — страницу не индексируем
+usePageSeo('verify', registryMeta.value?.public === false ? { robots: 'noindex, nofollow' } : {})
 </script>

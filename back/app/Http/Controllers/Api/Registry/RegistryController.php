@@ -53,6 +53,7 @@ class RegistryController extends Controller
                 'region'   => self::facet('region'),
             ],
             'updated_at' => $updated ? substr($updated, 0, 10) : null,
+            'public'     => (bool) config('registry.public'),
         ]);
     }
 
@@ -220,6 +221,9 @@ class RegistryController extends Controller
     /** Адреса карточек для sitemap.xml: юрлица (видимые), физлица — только с согласием на индексацию, партнёры. */
     public function sitemap(): JsonResponse
     {
+        if (! config('registry.public')) {
+            return response()->json(['public' => false, 'companies' => [], 'people' => [], 'partners' => [], 'industries' => [], 'regions' => []]);
+        }
         $members = Member::published()->get(['id', 'type', 'slug', 'status', 'expires_at', 'consent_file', 'consent_indexing', 'updated_at'])
             ->filter(fn ($m) => $m->isPublic() && ($m->isCompany() || $m->consent_indexing));
         return response()->json([
@@ -229,6 +233,7 @@ class RegistryController extends Controller
             // страницы отраслей и регионов — только где есть действующие компании
             'industries' => array_keys(self::facet('industry')),
             'regions'    => array_keys(self::facet('region')),
+            'public'     => true,
         ]);
     }
 
@@ -253,6 +258,8 @@ class RegistryController extends Controller
     /** Лента на главной: отмеченные «Показывать на главной» с действующим документом. */
     public function partnersHome(): JsonResponse
     {
+        // пока реестр скрыт — на главной остаются логотипы из настроек страницы
+        if (! config('registry.public')) return response()->json(['data' => []]);
         $list = $this->publicPartners()->filter(fn ($p) => $p->show_on_home && $p->cooperationStatus() === 'active')->values();
         return response()->json(['data' => $list->map(fn ($p) => ['slug' => $p->slug, 'name' => $p->name, 'logo' => $p->logo])]);
     }

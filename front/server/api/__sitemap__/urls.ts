@@ -13,9 +13,13 @@ export default defineEventHandler(async () => {
   const apiBase = config.public.apiBase
 
   // реестр: карточки юрлиц, физлиц (только с согласием на индексацию) и партнёров — на трёх языках
-  type SitemapRes = Record<'companies' | 'people' | 'partners', { slug: string; updated_at: string | null }[]> & { industries?: string[]; regions?: string[] }
+  type SitemapRes = Record<'companies' | 'people' | 'partners', { slug: string; updated_at: string | null }[]> & { industries?: string[]; regions?: string[]; public?: boolean }
   const registry = await $fetch<SitemapRes>(`${apiBase}/registry/sitemap`)
     .then((r) => {
+      if (r.public === false) return []
+      // разделы реестра (пока реестр скрыт — REGISTRY_PUBLIC=false — их нет в карте сайта)
+      const sections = ([['/members/companies', 0.9, 'daily'], ['/members/people', 0.8, 'weekly'], ['/partners', 0.8, 'monthly'], ['/verify', 0.5, 'yearly']] as const)
+        .flatMap(([path, priority, changefreq]) => LOCALES.map(prefix => ({ loc: `${prefix}${path}`, priority, changefreq })))
       const base = { companies: '/members/companies', people: '/members/people', partners: '/partners' } as const
       const cards = (Object.keys(base) as (keyof typeof base)[]).flatMap(kind => (r[kind] ?? []).flatMap(item =>
         LOCALES.map(prefix => ({
@@ -31,7 +35,7 @@ export default defineEventHandler(async () => {
           changefreq: 'weekly' as const,
           priority: prefix === '' ? 0.6 : 0.5,
         }))))
-      return [...cards, ...facets]
+      return [...sections, ...cards, ...facets]
     })
     .catch(() => [])
 

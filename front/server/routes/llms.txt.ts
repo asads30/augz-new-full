@@ -11,6 +11,8 @@ export default defineEventHandler(async (event) => {
 
   // магазин скрыт до запуска (SHOP_PUBLIC=false) — в llms.txt его не упоминаем
   const shopPublic = await $fetch<{ public?: boolean }>(`${api}/shop/settings`).then(s => s.public !== false).catch(() => false)
+  // реестр скрыт до запуска (REGISTRY_PUBLIC=false) — тоже не упоминаем
+  const registryPublic = await $fetch<{ public?: boolean }>(`${api}/registry/meta`).then(s => s.public === true).catch(() => false)
   const [products, news, settings] = await Promise.all([
     shopPublic ? $fetch<{ data: any[] }>(`${api}/shop/products`).then(r => r.data).catch(() => []) : Promise.resolve([]),
     $fetch<{ data: any[] }>(`${api}/news?per_page=10&sort=newest`).then(r => r.data).catch(() => []),
@@ -32,10 +34,12 @@ export default defineEventHandler(async (event) => {
     `- [Об ассоциации](${site}/about): миссия, руководство, направления работы`,
     `- [Услуги](${site}/services): тендерный консалтинг, юридическое сопровождение, аналитика, обучение`,
     `- [Членство](${site}/membership): условия и порядок вступления`,
-    `- [Реестр членов — юридические лица](${site}/members/companies): действующие компании-члены, проверка по ИНН или номеру свидетельства`,
-    `- [Реестр членов — физические лица](${site}/members/people): специалисты по закупкам, брокеры, юристы, эксперты`,
-    `- [Партнёры](${site}/partners): организации, с которыми подписаны меморандумы и соглашения`,
-    `- [Проверка свидетельства](${site}/verify): проверка подлинности свидетельства о членстве по номеру`,
+    ...(registryPublic ? [
+      `- [Реестр членов — юридические лица](${site}/members/companies): действующие компании-члены, проверка по ИНН или номеру свидетельства`,
+      `- [Реестр членов — физические лица](${site}/members/people): специалисты по закупкам, брокеры, юристы, эксперты`,
+      `- [Партнёры](${site}/partners): организации, с которыми подписаны меморандумы и соглашения`,
+      `- [Проверка свидетельства](${site}/verify): проверка подлинности свидетельства о членстве по номеру`,
+    ] : []),
     `- [Подать жалобу](${site}/report): официальная форма жалобы на нарушения в госзакупках`,
     `- [Правила рассмотрения обращений](${site}/appeals-rules)`,
     `- [Торговые площадки](${site}/markets): каталог закупочных платформ Узбекистана`,
