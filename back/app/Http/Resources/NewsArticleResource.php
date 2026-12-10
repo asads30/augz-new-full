@@ -19,6 +19,7 @@ class NewsArticleResource extends JsonResource
             'excerpt'      => $tr['excerpt'] ?? $this->excerpt,
             'content'      => $tr['content'] ?? $this->content,
             'image'        => $this->resolveImage(),
+            'og_image'     => $this->ogImage(),
             'is_featured'  => $this->is_featured,
             'category'     => $this->category,
             'source'       => $this->source,
@@ -34,6 +35,15 @@ class NewsArticleResource extends JsonResource
                 $translations,
             ),
         ];
+    }
+
+    /** Для превью в соцсетях: JPEG-копия обложки, если она WebP и копия есть (WebImage, og=1). */
+    private function ogImage(): string
+    {
+        $url = $this->resolveImage();
+        if (! str_ends_with(strtolower($url), '.webp') || ! str_contains($url, '/storage/')) return $url;
+        $jpg = substr(explode('/storage/', $url, 2)[1], 0, -5).'.jpg';
+        return \Illuminate\Support\Facades\Storage::disk('public')->exists($jpg) ? substr($url, 0, -5).'.jpg' : $url;
     }
 
     private function resolveImage(): string

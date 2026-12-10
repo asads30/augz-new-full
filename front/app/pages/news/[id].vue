@@ -198,6 +198,7 @@ interface Article {
   excerpt: string
   content: string | null
   image: string | null
+  og_image?: string | null
   category: string
   source: string | null
   tags: string[]
@@ -249,7 +250,8 @@ const localePathNews = useLocalePath()
 const canonicalUrl = computed(() => `${siteUrl}${localePathNews(`/news/${articleId}`)}`)
 // краулеры игнорируют http:// в OG/JSON-LD — картинку всегда отдаём по https
 const articleImage = computed(() => {
-  const raw = article.value?.image
+  // og_image — JPEG-копия WebP-обложки: превью ссылок не везде понимает WebP
+  const raw = article.value?.og_image || article.value?.image
   return raw ? raw.replace(/^http:\/\//i, 'https://') : `${String(siteUrl).replace(/\/+$/, '')}/og-default.jpeg`
 })
 

@@ -71,15 +71,20 @@ interface FooterColumn {
 
 const { t } = useI18n()
 const localePath = useLocalePath()
-const pageContent = usePageContent()
 const lt = useLocaleText()
+const config = useRuntimeConfig()
 
-const footer = computed(() => pageContent.value?.footer)
+// Описание ассоциации (админка → Страницы → Главная → Футер). Подвал грузит его сам:
+// раньше брал из контента главной — сервер рисовал подвал до его загрузки (пусто → ошибка гидратации),
+// а на остальных страницах описания не было вовсе. В payload — только description.
+const { data: footerDesc } = await useFetch(`${config.public.apiBase}/page/home`, {
+  key: 'footer-description',
+  transform: (d: { content?: { footer?: { description?: { ru: string; uz: string; en: string } } } }) => d?.content?.footer?.description ?? null,
+})
+const footer = computed(() => ({ description: footerDesc.value ?? undefined }))
 const year = new Date().getFullYear()
 const settings = useSettings()
 const socials = computed(() => (settings.value?.socials ?? []).filter(s => /^https?:\/\//.test(s.url ?? '')))
-
-const config = useRuntimeConfig()
 
 const { data: footerColumns } = await useAsyncData<FooterColumn[]>(
   'footer-columns',

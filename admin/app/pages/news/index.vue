@@ -492,6 +492,7 @@ async function uploadFile(file: File) {
   try {
     const fd = new FormData()
     fd.append('image', file)
+    fd.append('og', '1') // обложка: сервер сделает ещё JPEG для превью в соцсетях
     const res = await $fetch<{ url: string }>(`${config.public.apiBase}/admin/upload/image`, {
       method: 'POST',
       body: fd,

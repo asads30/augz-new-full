@@ -33,7 +33,16 @@ class Images
     /** SVG без скриптов, обработчиков событий, внешних ссылок и встроенного HTML. */
     public static function storeSvg(UploadedFile $file, string $folder): array
     {
-        $svg = file_get_contents($file->getRealPath());
+        $svg = (string) file_get_contents($file->getRealPath());
+        self::assertSafeSvg($svg);
+        $name = "registry/{$folder}/".Str::random(20).'.svg';
+        Storage::disk('public')->put($name, $svg);
+        return ['url' => asset("storage/{$name}"), 'width' => null, 'height' => null, 'warnings' => []];
+    }
+
+    /** Общая проверка SVG (реестр и загрузки админки): без неё SVG со скриптом выполнится на api.dxu.uz. */
+    public static function assertSafeSvg(string $svg): void
+    {
         if (! $svg || ! preg_match('/<svg[\s>]/i', $svg)) self::fail('Файл не похож на SVG');
         $danger = [
             '/<script/i', '/\son[a-z]+\s*=/i', '/javascript:/i', '/<foreignObject/i', '/<iframe/i', '/<embed/i', '/<object/i',
@@ -42,9 +51,6 @@ class Images
         foreach ($danger as $re) {
             if (preg_match($re, $svg)) self::fail('SVG содержит скрипты или внешние ссылки — сохраните его заново без них или загрузите PNG');
         }
-        $name = "registry/{$folder}/".Str::random(20).'.svg';
-        Storage::disk('public')->put($name, $svg);
-        return ['url' => asset("storage/{$name}"), 'width' => null, 'height' => null, 'warnings' => []];
     }
 
     public static function storeRaster(string $path, string $folder): array
