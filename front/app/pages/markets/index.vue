@@ -2,7 +2,7 @@
   <div>
     <!-- Hero -->
     <div class="relative overflow-hidden min-h-[60vh] md:min-h-[72vh] flex items-center bg-gray-100">
-      <img src="/img/Hero.png" alt="" class="absolute inset-0 w-full h-full object-cover object-center" />
+      <img src="/img/hero.webp" srcset="/img/hero-960.webp 960w, /img/hero.webp 1857w" sizes="(min-width: 768px) 100vw, 960px" width="1857" height="847" fetchpriority="high" decoding="async" alt="" class="absolute inset-0 w-full h-full object-cover object-center" />
       <div class="absolute inset-0 bg-linear-to-r from-white/95 via-white/70 to-white/10" />
 
       <div class="relative container mx-auto px-4 pb-16 pt-32">

@@ -28,7 +28,7 @@
       </div>
 
       <div class="relative overflow-hidden rounded-3xl bg-gray-950 p-6 sm:p-10 text-white">
-        <img src="~/assets/img/Logo.svg" alt="" class="absolute -right-6 -bottom-6 h-40 opacity-5 brightness-0 invert pointer-events-none" />
+        <img src="/logos/main/ru.webp" alt="" width="192" height="182" loading="lazy" decoding="async" class="w-auto absolute -right-6 -bottom-6 h-40 opacity-5 brightness-0 invert pointer-events-none" />
         <h3 class="text-2xl sm:text-3xl font-black uppercase tracking-tight">{{ t('shop.callback') }}</h3>
         <p class="mt-3 max-w-md text-sm leading-relaxed text-white/60">{{ t('shop.callback_lead') }}</p>
         <p v-if="state === 'done'" class="mt-8 flex items-center gap-3 text-lg font-semibold text-(--theme-color)">

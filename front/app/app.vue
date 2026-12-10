@@ -48,16 +48,20 @@ useHead(() => ({
       innerHTML: JSON.stringify([
         {
           '@context': 'https://schema.org',
-          '@type': 'Organization',
+          '@type': ['Organization', 'NGO'],
           '@id': `${siteUrl}/#organization`,
           name: orgName[locale.value as 'ru'] ?? orgName.ru,
           alternateName: ['АУГЗ', 'AUGZ', 'DXIU', 'Davlat Xaridlari Ishtirokchilari Uyushmasi'],
           legalName: 'ННО «Davlat Xaridlari Ishtirokchilari Uyushmasi»',
           url: siteUrl,
-          logo: `${siteUrl}/logos/main/ru.png`,
+          logo: { '@type': 'ImageObject', url: `${siteUrl}/logos/main/ru.png`, width: 827, height: 784 },
+          image: `${siteUrl}/og-default.jpg`,
           description: 'Некоммерческая ассоциация участников государственных закупок Узбекистана: защита интересов поставщиков, обучение, аналитика, рассмотрение жалоб.',
           areaServed: { '@type': 'Country', name: 'Uzbekistan' },
-          knowsAbout: ['Государственные закупки', 'Тендеры', 'Davlat xaridlari', 'Public procurement', 'Uzbekistan'],
+          knowsAbout: [
+            'Государственные закупки', 'Тендеры', 'Жалобы на нарушения в закупках', 'Закон о государственных закупках Республики Узбекистан',
+            'Davlat xaridlari', 'Tenderlar', 'Public procurement', 'Procurement compliance', 'Uzbekistan',
+          ],
           contactPoint: {
             '@type': 'ContactPoint',
             telephone: settings.value?.contacts?.phone?.replace(/\s/g, '') || '+998555031221',
@@ -79,7 +83,11 @@ useHead(() => ({
             postalCode: '100000',
             addressCountry: 'UZ',
           },
-          sameAs: [settings.value?.contacts?.telegram_url || 'https://t.me/augz_uz'],
+          // все соцсети из админки (Настройки → Соцсети) — ИИ-поиск сверяет по ним, что это одна организация
+          sameAs: [...new Set([
+            settings.value?.contacts?.telegram_url || 'https://t.me/augz_uz',
+            ...((settings.value?.socials ?? []) as { url?: string }[]).map(s => s.url).filter((u): u is string => !!u && /^https?:\/\//.test(u)),
+          ])],
         },
         {
           '@context': 'https://schema.org',

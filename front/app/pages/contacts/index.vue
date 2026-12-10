@@ -3,7 +3,7 @@
     <!-- ─── HERO ─── -->
     <div
       class="relative overflow-hidden min-h-[60vh] md:min-h-[72vh] flex items-center bg-gray-100"
-      style="background: url('/img/Hero.png') center/cover no-repeat;"
+      style="background: url('/img/hero.webp') center/cover no-repeat;"
     >
       <div class="absolute inset-0 bg-linear-to-r from-white/95 via-white/70 to-white/10" />
 

@@ -1,11 +1,11 @@
 <template>
     <NuxtLink :to="localePath('/')">
         <div class="flex items-center gap-x-2">
-            <img :src="`/logos/main/${locale}.png`" :class="{
+            <img :src="`/logos/main/${locale}.webp`" width="56" height="56" :class="{
                 'w-14': locale === 'ru' || locale === 'uz',
                 'w-12': props.variant === 'sm' || locale === 'en',
                 'md:-mr-2': locale === 'uz',
-            }" alt="Logo" class="object-contain"/>
+            }" alt="Logo" class="h-auto object-contain"/>
             <div :class="variant === 'sm' ? 'h-8' : 'h-6'" class="w-[1px] bg-black"></div>
             <span class="w-36 sm:w-52 md:w-64 text-xs">{{ logoDesc }}</span>
         </div>

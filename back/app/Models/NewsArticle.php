@@ -25,6 +25,18 @@ class NewsArticle extends Model
         'views'        => 'integer',
     ];
 
+    protected static function booted(): void
+    {
+        // опубликованная (или снятая) новость → IndexNow: сама страница, лента новостей и главная (там блок новостей)
+        $ping = function (self $n) {
+            $wasLive = $n->getOriginal('published_at') !== null && $n->getOriginal('published_at') <= now();
+            $isLive = $n->published_at !== null && $n->published_at <= now();
+            if ($isLive || $wasLive) \App\Services\Seo\IndexNow::later(["/news/{$n->id}", '/news', '/']);
+        };
+        static::saved($ping);
+        static::deleted($ping);
+    }
+
     public function scopePublished(Builder $query): Builder
     {
         return $query->whereNotNull('published_at')

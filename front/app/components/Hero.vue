@@ -3,9 +3,9 @@
     class="relative overflow-hidden bg-white min-h-[520px] md:min-h-100 flex items-center"
     :style="heroImage ? `background: url('${heroImage}') no-repeat center / cover` : ''"
   >
-    <!-- Static /img/Hero.png as background on desktop -->
+    <!-- Static /img/hero.webp as background on desktop -->
     <div v-if="!heroImage" class="absolute inset-0 pointer-events-none select-none">
-      <img src="/img/Hero.png" alt="АУГЗ здание" class="w-full h-full object-cover object-right" />
+      <img src="/img/hero.webp" srcset="/img/hero-960.webp 960w, /img/hero.webp 1857w" sizes="(min-width: 768px) 100vw, 960px" width="1857" height="847" fetchpriority="high" decoding="async" alt="АУГЗ здание" class="w-full h-full object-cover object-right" />
     </div>
 
     <!-- Gradient overlay: full-width on mobile, left-side on desktop -->

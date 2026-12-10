@@ -180,3 +180,31 @@ Artisan::command('registry:daily', function () {
     $r = Reminders::run();
     $this->info("Истекло: {$r['expired']}, напоминаний: {$r['reminders']}");
 })->purpose('Реестр: автосмена статуса «Истёк» и напоминания о сроках (то же, что делает расписание в 09:00)');
+
+/*
+|--------------------------------------------------------------------------
+| SEO
+|--------------------------------------------------------------------------
+*/
+
+use App\Models\NewsArticle;
+use App\Services\Seo\IndexNow;
+
+Artisan::command('seo:indexnow {--all : главная, разделы и все опубликованные новости} {path?*}', function () {
+    if (! IndexNow::enabled()) {
+        $this->warn('IndexNow выключен (не боевой домен или INDEXNOW_ENABLED=false) — ничего не отправлено.');
+        return;
+    }
+    $paths = $this->argument('path') ?: [];
+    if ($this->option('all')) {
+        $paths = array_merge($paths, ['/', '/about', '/services', '/membership', '/news', '/markets', '/regulations', '/contacts', '/shop', '/tenderzone'],
+            NewsArticle::published()->pluck('id')->map(fn ($id) => "/news/{$id}")->all());
+    }
+    if (! $paths) {
+        $this->error('Укажите пути (seo:indexnow /news/15) или --all');
+        return;
+    }
+    $code = IndexNow::submit($paths);
+    $n = count(IndexNow::urls($paths));
+    in_array($code, [200, 202], true) ? $this->info("IndexNow принял {$n} адресов (HTTP {$code})") : $this->error("IndexNow: HTTP {$code}, см. laravel.log");
+})->purpose('Сообщить Bing/Yandex (IndexNow) о страницах сайта — новости отправляются автоматически при публикации');

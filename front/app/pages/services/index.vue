@@ -3,7 +3,7 @@
     <!-- Hero -->
     <div
       class="relative overflow-hidden min-h-[60vh] md:min-h-[72vh] flex items-center"
-      :style="hero.image ? `background: url('${hero.image}') no-repeat center top / cover` : 'background: url(/img/Hero.png) no-repeat center top / cover'"
+      :style="hero.image ? `background: url('${hero.image}') no-repeat center top / cover` : 'background: url(/img/hero.webp) no-repeat center top / cover'"
     >
       <div class="relative container mx-auto px-4 pb-16 pt-24 md:pt-32">
         <!-- Breadcrumb -->

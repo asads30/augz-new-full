@@ -75,6 +75,8 @@ Route::get('/page/{slug}', [PageController::class, 'show']);
 Route::get('/services', [ServiceController::class, 'index']);
 Route::get('/trading-platforms', [TradingPlatformController::class, 'index']);
 Route::get('/settings', [SettingsController::class, 'show']);
+// ключ IndexNow — открытый по протоколу; front отдаёт его как https://dxu.uz/indexnow-key.txt
+Route::get('/seo/indexnow-key', fn () => response(\App\Services\Seo\IndexNow::key(), 200, ['Content-Type' => 'text/plain']));
 Route::get('/footer', [FooterController::class, 'index']);
 Route::get('/navbar', [NavbarController::class, 'index']);
 Route::get('/regulatory-documents', [RegulatoryDocumentController::class, 'index']);

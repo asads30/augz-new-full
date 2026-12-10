@@ -5,7 +5,7 @@
     <div class="relative overflow-hidden bg-white min-h-85 md:min-h-105 flex items-center">
       <div class="absolute inset-y-0 right-0 w-1/2 md:w-[55%] pointer-events-none select-none">
         <div class="absolute inset-0 bg-linear-to-r from-white via-white/60 to-transparent z-10" />
-        <img src="/img/Hero.png" alt="TenderZone" class="w-full h-full object-cover object-right" />
+        <img src="/img/hero.webp" srcset="/img/hero-960.webp 960w, /img/hero.webp 1857w" sizes="(min-width: 768px) 100vw, 960px" width="1857" height="847" fetchpriority="high" decoding="async" alt="TenderZone" class="w-full h-full object-cover object-right" />
       </div>
 
       <div class="relative z-10 container mx-auto px-4 py-20 md:py-28">

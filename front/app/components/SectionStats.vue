@@ -4,7 +4,7 @@
       <div class="relative overflow-hidden rounded-3xl bg-gray-950 px-6 py-10 text-white md:px-12 md:py-14">
         <!-- атмосфера: медное свечение и логотип-водяной знак -->
         <div class="pointer-events-none absolute -left-24 -top-24 h-72 w-72 rounded-full bg-(--theme-color) opacity-20 blur-3xl" />
-        <img src="~/assets/img/Logo.svg" alt="" class="pointer-events-none absolute -bottom-8 -right-6 hidden h-64 opacity-[0.04] brightness-0 invert md:block" />
+        <img src="/logos/main/ru.webp" alt="" width="192" height="182" loading="lazy" decoding="async" class="w-auto pointer-events-none absolute -bottom-8 -right-6 hidden h-64 opacity-[0.04] brightness-0 invert md:block" />
 
         <div class="relative flex flex-col gap-2 md:flex-row md:items-end md:justify-between">
           <div>

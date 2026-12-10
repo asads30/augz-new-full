@@ -46,7 +46,7 @@
 
       <!-- Logo watermark -->
       <div class="absolute right-10 bottom-20 opacity-20 hidden lg:block">
-        <img src="~/assets/img/Logo.svg" alt="" class="h-20 brightness-0 invert" />
+        <img src="/logos/main/ru.webp" alt="" width="192" height="182" loading="lazy" decoding="async" class="w-auto h-20 brightness-0 invert" />
       </div>
     </section>
 

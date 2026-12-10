@@ -67,6 +67,12 @@ export default defineNuxtConfig({
     },
   },
 
+  // gzip/brotli-копии JS/CSS в .output/public — сервер Nitro отдаёт их по Accept-Encoding
+  // (до этого _nuxt/*.js и *.css уходили без сжатия: ~440 КБ на первую загрузку)
+  nitro: {
+    compressPublicAssets: { gzip: true, brotli: true },
+  },
+
   css: ['./app/assets/css/main.css'],
   vite: {
     plugins: [
