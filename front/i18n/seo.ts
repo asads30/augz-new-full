@@ -3,9 +3,26 @@
 
 type Seo = { title: string; description: string }
 type Pages = 'home' | 'about' | 'membership' | 'tenderzone' | 'contacts' | 'news' | 'markets' | 'report' | 'services'
+  | 'registry_companies' | 'registry_people' | 'partners' | 'verify'
 
 export const SEO: Record<'ru' | 'uz' | 'en', Record<Pages, Seo>> = {
   ru: {
+    registry_companies: {
+      title: 'Реестр членов ассоциации — юридические лица | АУГЗ',
+      description: 'Компании — действующие члены Ассоциации участников госзакупок Узбекистана. Проверка членства по ИНН или номеру свидетельства.',
+    },
+    registry_people: {
+      title: 'Реестр членов ассоциации — специалисты | АУГЗ',
+      description: 'Специалисты по закупкам, брокеры, юристы и эксперты — члены ассоциации. Проверка свидетельства о членстве по номеру.',
+    },
+    partners: {
+      title: 'Партнёры ассоциации — меморандумы и соглашения | АУГЗ',
+      description: 'Организации, с которыми Ассоциация участников госзакупок подписала меморандумы, соглашения и договоры о сотрудничестве.',
+    },
+    verify: {
+      title: 'Проверка свидетельства о членстве — АУГЗ',
+      description: 'Проверьте подлинность свидетельства о членстве в Ассоциации участников государственных закупок Узбекистана по номеру.',
+    },
     home: {
       title: 'АУГЗ — Ассоциация участников госзакупок Узбекистана',
       description: 'Ассоциация участников государственных закупок Узбекистана: защита интересов поставщиков, жалобы на нарушения в тендерах, обучение, аналитика и новости.',
@@ -44,6 +61,22 @@ export const SEO: Record<'ru' | 'uz' | 'en', Record<Pages, Seo>> = {
     },
   },
   uz: {
+    registry_companies: {
+      title: "Uyushma a'zolari reyestri — yuridik shaxslar | DXIU",
+      description: "Davlat xaridlari ishtirokchilari uyushmasining amaldagi a'zo kompaniyalari. A'zolikni STIR yoki guvohnoma raqami bo'yicha tekshirish.",
+    },
+    registry_people: {
+      title: "Uyushma a'zolari reyestri — mutaxassislar | DXIU",
+      description: "Xaridlar bo'yicha mutaxassislar, brokerlar, yuristlar va ekspertlar — uyushma a'zolari. Guvohnomani raqam bo'yicha tekshirish.",
+    },
+    partners: {
+      title: 'Uyushma hamkorlari — memorandum va kelishuvlar | DXIU',
+      description: "Davlat xaridlari ishtirokchilari uyushmasi memorandum, kelishuv va hamkorlik shartnomalarini imzolagan tashkilotlar.",
+    },
+    verify: {
+      title: "A'zolik guvohnomasini tekshirish — DXIU",
+      description: "Davlat xaridlari ishtirokchilari uyushmasi a'zolik guvohnomasining haqiqiyligini raqam bo'yicha tekshiring.",
+    },
     home: {
       title: "DXIU — O'zbekiston davlat xaridlari ishtirokchilari uyushmasi",
       description: "Davlat xaridlari ishtirokchilari uyushmasi: yetkazib beruvchilar manfaatlarini himoya qilish, tenderlardagi qoidabuzarliklar bo'yicha shikoyatlar, o'qitish va tahlil.",
@@ -82,6 +115,22 @@ export const SEO: Record<'ru' | 'uz' | 'en', Record<Pages, Seo>> = {
     },
   },
   en: {
+    registry_companies: {
+      title: 'Register of association members — companies | AUGZ',
+      description: 'Companies that are current members of the Association of Public Procurement Participants of Uzbekistan. Verify by TIN or certificate number.',
+    },
+    registry_people: {
+      title: 'Register of association members — specialists | AUGZ',
+      description: 'Procurement specialists, brokers, lawyers and experts who are members of the association. Verify a membership certificate by number.',
+    },
+    partners: {
+      title: 'Association partners — memoranda and agreements | AUGZ',
+      description: 'Organisations the Association of Public Procurement Participants has signed memoranda, agreements and cooperation contracts with.',
+    },
+    verify: {
+      title: 'Verify a membership certificate — AUGZ',
+      description: 'Check that a membership certificate of the Association of Public Procurement Participants of Uzbekistan is genuine.',
+    },
     home: {
       title: 'AUGZ — Association of Public Procurement Participants of Uzbekistan',
       description: 'Association of public procurement participants in Uzbekistan: protecting suppliers, handling tender complaints, training, analytics and news.',

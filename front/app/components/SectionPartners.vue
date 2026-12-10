@@ -9,8 +9,13 @@
     <div class="relative overflow-hidden" style="mask-image: linear-gradient(to right, transparent, black 10%, black 90%, transparent); -webkit-mask-image: linear-gradient(to right, transparent, black 10%, black 90%, transparent);">
       <div class="marquee-track">
         <div v-for="n in 4" :key="n" class="marquee-content" :aria-hidden="n > 1 ? 'true' : undefined">
-          <img v-for="(logo, i) in logos" :key="i"
-               :src="logo.src" :alt="logo.alt" class="h-12 w-auto object-contain flex-shrink-0" />
+          <template v-for="(logo, i) in logos" :key="i">
+            <!-- партнёр из реестра: белая плашка 120×72, по клику — его карточка -->
+            <NuxtLink v-if="logo.slug" :to="localePath(`/partners/${logo.slug}`)" :tabindex="n > 1 ? -1 : undefined" class="flex-shrink-0">
+              <RegistryLogoPlate :src="logo.src" :alt="logo.alt" size="strip" class="ring-0" />
+            </NuxtLink>
+            <img v-else :src="logo.src" :alt="logo.alt" class="h-12 w-auto object-contain flex-shrink-0" />
+          </template>
         </div>
       </div>
     </div>
@@ -21,8 +26,18 @@
 const pageContent = usePageContent()
 const lt = useLocaleText()
 
+const localePath = useLocalePath()
+const l10n = useL10n()
+const api = useRegistryApi()
+
 const partners = computed(() => pageContent.value?.partners)
-const logos = computed(() => partners.value?.logos ?? [])
+// лента берётся из реестра партнёров («Показывать на главной»); пока там пусто — ручной список из админки
+const { data: registryPartners } = await useAsyncData('registry-partners-home',
+  () => $fetch<{ data: { slug: string; name: any; logo: string }[] }>(`${api}/partners-home`).then(r => r.data).catch(() => []),
+  { default: () => [] })
+const logos = computed<{ src: string; alt: string; slug?: string }[]>(() => registryPartners.value.length
+  ? registryPartners.value.map(p => ({ src: p.logo, alt: l10n(p.name), slug: p.slug }))
+  : partners.value?.logos ?? [])
 </script>
 
 <style scoped>

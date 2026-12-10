@@ -164,3 +164,19 @@ Artisan::command('shop:tg-check', function () {
         $ok ? $this->info("Тестовое сообщение отправлено в {$group}") : $this->error("Не удалось написать в {$group}: бот добавлен в группу?");
     }
 })->purpose('Проверка Telegram-бота магазина: токен, ID группы менеджеров, тестовое сообщение');
+
+/*
+|--------------------------------------------------------------------------
+| Реестр членов ассоциации
+|--------------------------------------------------------------------------
+*/
+
+use App\Services\Registry\Reminders;
+
+// срок прошёл → «Истёк»; напоминания за 30 и 7 дней (нужен тот же cron schedule:run, что и магазину)
+Schedule::call(fn () => Reminders::run())->dailyAt('09:00')->timezone('Asia/Tashkent')->name('registry-daily')->withoutOverlapping();
+
+Artisan::command('registry:daily', function () {
+    $r = Reminders::run();
+    $this->info("Истекло: {$r['expired']}, напоминаний: {$r['reminders']}");
+})->purpose('Реестр: автосмена статуса «Истёк» и напоминания о сроках (то же, что делает расписание в 09:00)');

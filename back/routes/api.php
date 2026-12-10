@@ -88,7 +88,8 @@ Route::get('/complaints/track/{code}', [ComplaintController::class, 'track']);
 |--------------------------------------------------------------------------
 */
 
-Route::middleware('auth:sanctum')->prefix('admin')->group(function () {
+// роль registry (администратор реестра) сюда не пускаем — у неё только раздел «Реестр»
+Route::middleware(['auth:sanctum', 'role:admin,manager'])->prefix('admin')->group(function () {
     Route::post('/upload/image', [UploadController::class, 'image']);
 
     Route::get('/navbar', [AdminNavbarController::class, 'index']);
@@ -204,8 +205,9 @@ Route::prefix('shop')->group(function () {
     Route::post('/tg/webhook', [WebhookController::class, 'telegram']);
 });
 
-Route::middleware('auth:sanctum')->prefix('admin/shop')->group(function () {
-    Route::get('/me', [ShopMiscController::class, 'me']);
+Route::middleware('auth:sanctum')->get('/admin/shop/me', [ShopMiscController::class, 'me']);
+
+Route::middleware(['auth:sanctum', 'role:admin,manager'])->prefix('admin/shop')->group(function () {
 
     Route::get('/products', [ShopProductController::class, 'index']);
     Route::post('/products', [ShopProductController::class, 'store']);
@@ -233,4 +235,70 @@ Route::middleware('auth:sanctum')->prefix('admin/shop')->group(function () {
     Route::put('/settings', [ShopMiscController::class, 'saveSettings']);
     Route::get('/users', [ShopMiscController::class, 'users']);
     Route::post('/users', [ShopMiscController::class, 'saveUser']);
+});
+
+/*
+|--------------------------------------------------------------------------
+| Реестр членов ассоциации и партнёров
+|--------------------------------------------------------------------------
+*/
+
+use App\Http\Controllers\Api\Registry\RegistryController;
+use App\Http\Controllers\Api\Admin\Registry\MemberController as RegistryMemberController;
+use App\Http\Controllers\Api\Admin\Registry\PartnerController as RegistryPartnerController;
+use App\Http\Controllers\Api\Admin\Registry\MiscController as RegistryMiscController;
+
+Route::prefix('registry')->group(function () {
+    Route::get('/meta', [RegistryController::class, 'meta']);
+    Route::get('/sitemap', [RegistryController::class, 'sitemap']);
+    Route::get('/companies', [RegistryController::class, 'companies'])->middleware('throttle:registry-list');
+    Route::get('/companies/{slug}', [RegistryController::class, 'company']);
+    Route::get('/people', [RegistryController::class, 'people'])->middleware('throttle:registry-list');
+    Route::get('/people/{slug}', [RegistryController::class, 'person']);
+    // проверка по ИНН / номеру — точное совпадение, 30 запросов в минуту с IP (защита от перебора)
+    Route::get('/check', [RegistryController::class, 'check'])->middleware('throttle:registry-check');
+    Route::get('/verify/{number}', [RegistryController::class, 'verify'])->middleware('throttle:registry-check');
+    Route::get('/qr/{number}', [RegistryController::class, 'qr']);
+    Route::get('/partners', [RegistryController::class, 'partners']);
+    Route::get('/partners-home', [RegistryController::class, 'partnersHome']);
+    Route::get('/partners/{slug}', [RegistryController::class, 'partner']);
+    Route::get('/partner-documents/{document}/scan', [RegistryController::class, 'documentScan']);
+    Route::post('/reports', [RegistryController::class, 'report'])->middleware('throttle:registry-report');
+});
+
+Route::middleware(['auth:sanctum', 'role:admin,registry', \App\Http\Middleware\RussianValidation::class])->prefix('admin/registry')->group(function () {
+    Route::get('/members', [RegistryMemberController::class, 'index']);
+    Route::post('/members', [RegistryMemberController::class, 'store']);
+    Route::get('/members/lookup-companies', [RegistryMemberController::class, 'lookupCompanies']);
+    Route::get('/members/{member}', [RegistryMemberController::class, 'show']);
+    Route::put('/members/{member}', [RegistryMemberController::class, 'update']);
+    Route::delete('/members/{member}', [RegistryMemberController::class, 'destroy']);
+    Route::post('/members/{member}/status', [RegistryMemberController::class, 'setStatus']);
+    Route::get('/members/{member}/history', [RegistryMemberController::class, 'history']);
+    Route::get('/members/{member}/consent', [RegistryMemberController::class, 'consent']);
+    Route::post('/upload/image', [RegistryMemberController::class, 'uploadImage']);
+    Route::post('/upload/consent', [RegistryMemberController::class, 'uploadConsent']);
+
+    Route::get('/requests', [RegistryMiscController::class, 'requests']);
+    Route::put('/requests/{changeRequest}', [RegistryMiscController::class, 'updateRequest']);
+    Route::get('/reports', [RegistryMiscController::class, 'reports']);
+    Route::get('/dictionaries', [RegistryMiscController::class, 'dictionaries']);
+});
+
+// партнёры и справочники — только администратор (ТЗ, раздел 7)
+Route::middleware(['auth:sanctum', 'role:admin', \App\Http\Middleware\RussianValidation::class])->prefix('admin/registry')->group(function () {
+    Route::get('/partners', [RegistryPartnerController::class, 'index']);
+    Route::post('/partners', [RegistryPartnerController::class, 'store']);
+    Route::post('/partners/reorder', [RegistryPartnerController::class, 'reorder']);
+    Route::get('/partners/{partner}', [RegistryPartnerController::class, 'show']);
+    Route::put('/partners/{partner}', [RegistryPartnerController::class, 'update']);
+    Route::delete('/partners/{partner}', [RegistryPartnerController::class, 'destroy']);
+    Route::get('/partners/{partner}/history', [RegistryPartnerController::class, 'history']);
+    Route::post('/upload/partner-logo', [RegistryPartnerController::class, 'uploadLogo']);
+    Route::post('/upload/scan', [RegistryPartnerController::class, 'uploadScan']);
+    Route::get('/documents/{document}/scan', [RegistryPartnerController::class, 'scan']);
+
+    Route::post('/dictionaries', [RegistryMiscController::class, 'storeDictionary']);
+    Route::put('/dictionaries/{dictionary}', [RegistryMiscController::class, 'updateDictionary']);
+    Route::delete('/dictionaries/{dictionary}', [RegistryMiscController::class, 'destroyDictionary']);
 });

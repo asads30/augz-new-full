@@ -6,9 +6,9 @@ set -euo pipefail
 read -rp "Email для входа: " EMAIL
 [[ "$EMAIL" == *@*.* ]] || { echo "Это не похоже на email"; exit 1; }
 read -rp "Имя (как показывать в админке): " NAME
-read -rp "Роль — admin (всё) или manager (только заказы) [admin]: " ROLE
+read -rp "Роль — admin (всё), manager (только заказы) или registry (только реестр) [admin]: " ROLE
 ROLE=${ROLE:-admin}
-[[ "$ROLE" == admin || "$ROLE" == manager ]] || { echo "Роль: admin или manager"; exit 1; }
+[[ "$ROLE" == admin || "$ROLE" == manager || "$ROLE" == registry ]] || { echo "Роль: admin, manager или registry"; exit 1; }
 read -rsp "Пароль (не меньше 10 символов): " P1; echo
 read -rsp "Повторите пароль: " P2; echo
 [[ "$P1" == "$P2" ]] || { echo "Пароли не совпали"; exit 1; }

@@ -10,6 +10,8 @@ export default defineNuxtConfig({
   runtimeConfig: {
     public: {
       apiBase: 'https://mirasoft.pyramide.uz/api',
+      // адрес сайта — для ссылок «открыть на сайте» из реестра (NUXT_PUBLIC_SITE_URL)
+      siteUrl: 'https://dxu.uz',
     },
   },
 

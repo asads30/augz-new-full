@@ -22,6 +22,8 @@ class DatabaseSeeder extends Seeder
             FooterSeeder::class,
             NavbarSeeder::class,
             RegulatoryDocumentSeeder::class,
+            RegistryDictionarySeeder::class,
+            RegistryDemoSeeder::class,
         ]);
     }
 }

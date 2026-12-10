@@ -27,7 +27,11 @@
               </span>
             </dd>
             <dd class="order-2 text-4xl font-black leading-none tracking-tight tabular-nums md:text-6xl">
-              <template v-if="Number.isFinite(item.number)">{{ item.prefix }}{{ format(display[i] ?? item.number) }}<span class="text-(--theme-color)">{{ item.suffix }}</span></template>
+              <!-- «компаний-членов» — ссылка на реестр, число считается из реестра -->
+              <NuxtLink v-if="item.registry" :to="localePath('/members/companies')" class="hover:text-(--theme-color) transition-colors">
+                {{ format(display[i] ?? item.number) }}
+              </NuxtLink>
+              <template v-else-if="Number.isFinite(item.number)">{{ item.prefix }}{{ format(display[i] ?? item.number) }}<span class="text-(--theme-color)">{{ item.suffix }}</span></template>
               <template v-else>{{ item.raw }}</template>
             </dd>
           </div>
@@ -40,6 +44,11 @@
 <script setup lang="ts">
 const pageContent = usePageContent()
 const lt = useLocaleText()
+const localePath = useLocalePath()
+const { data: registry } = await useRegistryMeta()
+const memberCount = computed(() => registry.value?.counts.companies ?? 0)
+// пункт про компании-членов узнаём по иконке или подписи
+const isMembersItem = (item: any) => item.icon === 'heroicons:user-group' || /член|a'zo|member/i.test(String(item.label?.ru ?? '') + String(item.label?.en ?? ''))
 
 const stats = computed(() => pageContent.value?.stats)
 
@@ -48,7 +57,11 @@ const parsed = computed(() => (stats.value?.items ?? []).map((item: any) => {
   const raw = String(lt(item.value) ?? '')
   const m = raw.match(/^([^\d]*)([\d\s.,]+)(.*)$/)
   const number = m ? Number(m[2]!.replace(/[\s,]/g, '')) : NaN
-  return { icon: item.icon, label: lt(item.label), raw, number, prefix: m?.[1] ?? '', suffix: m ? m[3]! : '' }
+  // пока реестр пуст — показываем цифру из админки как есть
+  if (isMembersItem(item) && memberCount.value > 0) {
+    return { icon: item.icon, label: lt(item.label), raw: String(memberCount.value), number: memberCount.value, prefix: '', suffix: '', registry: true }
+  }
+  return { icon: item.icon, label: lt(item.label), raw, number, prefix: m?.[1] ?? '', suffix: m ? m[3]! : '', registry: false }
 }))
 
 const display = ref<number[]>([])

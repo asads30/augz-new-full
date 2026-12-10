@@ -21,6 +21,8 @@ return Application::configure(basePath: dirname(__DIR__))
         // За обратным прокси (Railway, nginx, Cloudflare) — верим X-Forwarded-Proto,
         // иначе asset() отдаёт http:// ссылки на https-сайте и браузер блокирует картинки
         $middleware->trustProxies(at: '*');
+
+        $middleware->alias(['role' => \App\Http\Middleware\EnsureRole::class]);
     })
     ->withExceptions(function (Exceptions $exceptions): void {
         $exceptions->shouldRenderJsonWhen(function (Request $request) {

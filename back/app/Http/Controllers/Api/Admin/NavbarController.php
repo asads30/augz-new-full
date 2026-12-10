@@ -7,6 +7,7 @@ use App\Http\Resources\NavbarLinkResource;
 use App\Models\NavbarLink;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
+use Illuminate\Validation\Rule;
 use Illuminate\Http\Resources\Json\AnonymousResourceCollection;
 use Illuminate\Http\Response;
 
@@ -16,7 +17,9 @@ class NavbarController extends Controller
 {
     public function index(): AnonymousResourceCollection
     {
-        $links = NavbarLink::orderBy('position')->get();
+        // родитель, затем его вложенные пункты
+        $all = NavbarLink::orderBy('position')->get();
+        $links = $all->whereNull('parent_id')->flatMap(fn ($p) => collect([$p])->concat($all->where('parent_id', $p->id)))->values();
         return NavbarLinkResource::collection($links);
     }
 
@@ -28,6 +31,8 @@ class NavbarController extends Controller
             'label.uz' => ['nullable', 'string', 'max:200'],
             'label.en' => ['nullable', 'string', 'max:200'],
             'href'     => ['required', 'string', 'max:500'],
+            // один уровень вложенности: родитель — только пункт верхнего уровня
+            'parent_id' => ['nullable', 'integer', Rule::exists('navbar_links', 'id')->whereNull('parent_id')],
             'position' => ['nullable', 'integer', 'min:0'],
         ]);
 
@@ -50,9 +55,14 @@ class NavbarController extends Controller
             'label.uz' => ['nullable', 'string', 'max:200'],
             'label.en' => ['nullable', 'string', 'max:200'],
             'href'     => ['sometimes', 'string', 'max:500'],
+            'parent_id' => ['nullable', 'integer', Rule::exists('navbar_links', 'id')->whereNull('parent_id'), Rule::notIn([$navbarLink->id])],
             'position' => ['nullable', 'integer', 'min:0'],
         ]);
 
+        // у пункта со вложенными нельзя сделать родителя
+        if (! empty($data['parent_id']) && $navbarLink->children()->exists()) {
+            throw \Illuminate\Validation\ValidationException::withMessages(['parent_id' => 'У пункта есть вложенные ссылки — его нельзя вложить в другой']);
+        }
         $navbarLink->update($data);
 
         Cache::forget('navbar_links');

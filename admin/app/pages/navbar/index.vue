@@ -25,7 +25,8 @@
         </thead>
         <tbody class="divide-y divide-gray-50 dark:divide-gray-800">
           <tr v-for="link in links" :key="link.id" class="hover:bg-gray-50 dark:hover:bg-gray-800/50 transition-colors">
-            <td class="px-5 py-4 font-medium text-gray-900 dark:text-white">
+            <td class="px-5 py-4 font-medium text-gray-900 dark:text-white" :class="link.parent_id ? 'pl-12 font-normal' : ''">
+              <UIcon v-if="link.parent_id" name="i-lucide-corner-down-right" class="mr-1 h-3.5 w-3.5 text-gray-300" />
               {{ link.label.ru }}
             </td>
             <td class="px-5 py-4 text-gray-500">
@@ -86,6 +87,10 @@
           <UInput v-model="form.href" class="w-full" placeholder="/about или https://..." />
         </UFormField>
 
+        <UFormField label="Вложить в пункт" hint="пункт станет строкой выпадающего списка">
+          <USelect v-model="form.parent_id" :items="parentItems" class="w-full" />
+        </UFormField>
+
         <UFormField label="Позиция">
           <UInput v-model.number="form.position" type="number" min="0" class="w-full" />
         </UFormField>
@@ -109,6 +114,7 @@ interface NavbarLink {
   label: { ru: string; uz: string; en: string }
   href: string
   position: number
+  parent_id?: number | null
 }
 
 const { apiFetch } = useApi()
@@ -150,7 +156,12 @@ const activeLang = ref<'ru' | 'uz' | 'en'>('ru')
 const saving = ref(false)
 const error = ref('')
 
-const form = reactive({ ru: '', uz: '', en: '', href: '', position: 1 })
+const form = reactive({ ru: '', uz: '', en: '', href: '', position: 1, parent_id: 0 as number })
+// 0 — верхний уровень (USelect не принимает null). Вкладывать можно только в пункт верхнего уровня.
+const parentItems = computed(() => [
+  { value: 0, label: '— верхний уровень —' },
+  ...links.value.filter(l => !l.parent_id && l.id !== editItem.value?.id).map(l => ({ value: l.id, label: l.label.ru })),
+])
 
 function openCreateLink() {
   editItem.value = null
@@ -159,6 +170,7 @@ function openCreateLink() {
   Object.assign(form, {
     ru: '', uz: '', en: '', href: '',
     position: (links.value.length + 1),
+    parent_id: 0,
   })
   slideOpen.value = true
 }
@@ -173,6 +185,7 @@ function openEditLink(link: NavbarLink) {
     en: link.label.en ?? '',
     href: link.href,
     position: link.position,
+    parent_id: link.parent_id ?? 0,
   })
   slideOpen.value = true
 }
@@ -187,6 +200,7 @@ async function save() {
       label: { ru: form.ru, uz: form.uz, en: form.en },
       href: form.href,
       position: form.position,
+      parent_id: form.parent_id || null,
     }
     if (editItem.value) {
       const res = await apiFetch<{ data: NavbarLink }>(`/admin/navbar/${editItem.value.id}`, {
@@ -204,6 +218,7 @@ async function save() {
       links.value.sort((a, b) => a.position - b.position)
     }
     slideOpen.value = false
+    await loadLinks()
   } catch (e: any) {
     error.value = e?.data?.message ?? 'Ошибка сохранения'
   } finally {

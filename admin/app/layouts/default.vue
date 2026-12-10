@@ -7,63 +7,23 @@
       </div>
 
       <nav class="flex-1 p-3 flex flex-col gap-1 overflow-y-auto">
-        <p class="px-3 pt-1 pb-0.5 text-[10px] font-bold uppercase tracking-widest text-gray-300 dark:text-gray-600">Контент страниц</p>
-        <NuxtLink
-          v-for="link in navLinks"
-          :key="link.to"
-          :to="link.to"
-          class="flex items-center gap-2.5 px-3 py-2 rounded-lg text-sm font-medium transition-colors"
-          :class="$route.path === link.to
-            ? 'bg-primary-50 dark:bg-primary-950 text-primary-600 dark:text-primary-400'
-            : 'text-gray-600 dark:text-gray-400 hover:bg-gray-100 dark:hover:bg-gray-800 hover:text-gray-900 dark:hover:text-white'"
-        >
-          <UIcon :name="link.icon" class="w-4 h-4 shrink-0" />
-          {{ link.label }}
-        </NuxtLink>
-
-        <div class="my-1 border-t border-gray-100 dark:border-gray-800" />
-        <p class="px-3 pt-1 pb-0.5 text-[10px] font-bold uppercase tracking-widest text-gray-300 dark:text-gray-600">Динамика</p>
-        <NuxtLink
-          v-for="link in dynamicLinks"
-          :key="link.to"
-          :to="link.to"
-          class="flex items-center gap-2.5 px-3 py-2 rounded-lg text-sm font-medium transition-colors"
-          :class="$route.path.startsWith(link.to)
-            ? 'bg-primary-50 dark:bg-primary-950 text-primary-600 dark:text-primary-400'
-            : 'text-gray-600 dark:text-gray-400 hover:bg-gray-100 dark:hover:bg-gray-800 hover:text-gray-900 dark:hover:text-white'"
-        >
-          <UIcon :name="link.icon" class="w-4 h-4 shrink-0" />
-          {{ link.label }}
-        </NuxtLink>
-
-
-        <div class="my-1 border-t border-gray-100 dark:border-gray-800" />
-        <p class="px-3 pt-1 pb-0.5 text-[10px] font-bold uppercase tracking-widest text-gray-300 dark:text-gray-600">Магазин</p>
-        <NuxtLink
-          v-for="link in shopLinks"
-          :key="link.to"
-          :to="link.to"
-          class="flex items-center gap-2.5 px-3 py-2 rounded-lg text-sm font-medium transition-colors"
-          :class="$route.path.startsWith(link.to)
-            ? 'bg-primary-50 dark:bg-primary-950 text-primary-600 dark:text-primary-400'
-            : 'text-gray-600 dark:text-gray-400 hover:bg-gray-100 dark:hover:bg-gray-800 hover:text-gray-900 dark:hover:text-white'"
-        >
-          <UIcon :name="link.icon" class="w-4 h-4 shrink-0" />
-          {{ link.label }}
-        </NuxtLink>
-
-        <div class="my-1 border-t border-gray-100 dark:border-gray-800" />
-        <p class="px-3 pt-1 pb-0.5 text-[10px] font-bold uppercase tracking-widest text-gray-300 dark:text-gray-600">Система</p>
-        <NuxtLink
-          to="/settings"
-          class="flex items-center gap-2.5 px-3 py-2 rounded-lg text-sm font-medium transition-colors"
-          :class="$route.path.startsWith('/settings')
-            ? 'bg-primary-50 dark:bg-primary-950 text-primary-600 dark:text-primary-400'
-            : 'text-gray-600 dark:text-gray-400 hover:bg-gray-100 dark:hover:bg-gray-800 hover:text-gray-900 dark:hover:text-white'"
-        >
-          <UIcon name="i-lucide-settings" class="w-4 h-4 shrink-0" />
-          Настройки
-        </NuxtLink>
+        <template v-for="(sec, si) in sections" :key="sec.title">
+          <div v-if="si" class="my-1 border-t border-gray-100 dark:border-gray-800" />
+          <p class="px-3 pt-1 pb-0.5 text-[10px] font-bold uppercase tracking-widest text-gray-300 dark:text-gray-600">{{ sec.title }}</p>
+          <NuxtLink
+            v-for="link in sec.links"
+            :key="link.to"
+            :to="link.to"
+            class="flex items-center gap-2.5 px-3 py-2 rounded-lg text-sm font-medium transition-colors"
+            :class="(sec.exact ? $route.path === link.to : $route.path.startsWith(link.to))
+              ? 'bg-primary-50 dark:bg-primary-950 text-primary-600 dark:text-primary-400'
+              : 'text-gray-600 dark:text-gray-400 hover:bg-gray-100 dark:hover:bg-gray-800 hover:text-gray-900 dark:hover:text-white'"
+          >
+            <UIcon :name="link.icon" class="w-4 h-4 shrink-0" />
+            {{ link.label }}
+            <span v-if="link.badge" class="ml-auto rounded-full bg-primary-500 px-1.5 text-[10px] font-bold text-white">{{ link.badge }}</span>
+          </NuxtLink>
+        </template>
       </nav>
 
       <div class="p-3 border-t border-gray-100 dark:border-gray-800">
@@ -97,6 +57,42 @@ const shopLinks = computed(() => [
     { to: '/shop/settings', icon: 'i-lucide-sliders-horizontal', label: 'Настройки магазина' },
   ] : []),
 ])
+
+// роль registry (администратор реестра) видит только раздел «Реестр»;
+// партнёры — только admin; справочники registry видит без права записи
+const route = useRoute()
+const { apiFetch } = useApi()
+const newRequests = ref(0)
+if (import.meta.client) {
+  watch(shopRole, (r) => {
+    if (r === 'registry' && !route.path.startsWith('/registry')) navigateTo('/registry/companies')
+    if (r === 'admin' || r === 'registry') {
+      apiFetch<{ new: number }>('/admin/registry/requests', { query: { status: 'new' } }).then(x => (newRequests.value = x.new)).catch(() => {})
+    }
+  }, { immediate: true })
+}
+const registryLinks = computed(() => [
+  { to: '/registry/companies',    icon: 'i-lucide-building',     label: 'Юридические лица' },
+  { to: '/registry/people',       icon: 'i-lucide-id-card',      label: 'Физические лица' },
+  ...(shopRole.value === 'admin' ? [{ to: '/registry/partners', icon: 'i-lucide-handshake', label: 'Партнёры' }] : []),
+  { to: '/registry/requests',     icon: 'i-lucide-flag',         label: 'Заявки на исправление', badge: newRequests.value || undefined },
+  { to: '/registry/reports',      icon: 'i-lucide-chart-column', label: 'Отчёты' },
+  { to: '/registry/dictionaries', icon: 'i-lucide-list',         label: 'Справочники' },
+])
+
+type NavLink = { to: string; icon: string; label: string; badge?: number }
+const sections = computed<{ title: string; links: NavLink[]; exact?: boolean }[]>(() => {
+  const registry = { title: 'Реестр', links: registryLinks.value }
+  if (shopRole.value === 'registry') return [registry]
+  const list: { title: string; links: NavLink[]; exact?: boolean }[] = [
+    { title: 'Контент страниц', links: navLinks, exact: true },
+    { title: 'Динамика', links: dynamicLinks },
+  ]
+  if (shopRole.value === 'admin') list.push(registry)
+  list.push({ title: 'Магазин', links: shopLinks.value })
+  list.push({ title: 'Система', links: [{ to: '/settings', icon: 'i-lucide-settings', label: 'Настройки' }] })
+  return list
+})
 
 const navLinks = [
   { to: '/pages/home',       icon: 'i-lucide-layout',      label: 'Главная' },

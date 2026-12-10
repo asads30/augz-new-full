@@ -58,7 +58,7 @@ class MiscController extends Controller
         $v = Validator::make($r->all(), [
             'id' => ['nullable', 'integer', 'exists:users,id'], 'name' => ['required', 'string'],
             'email' => ['required', 'email', 'unique:users,email'.($r->input('id') ? ','.$r->input('id') : '')],
-            'role' => ['required', 'in:admin,manager'], 'tg_user_id' => ['nullable', 'regex:/^\d+$/'],
+            'role' => ['required', 'in:admin,manager,registry'], 'tg_user_id' => ['nullable', 'regex:/^\d+$/'],
             'password' => [$r->input('id') ? 'nullable' : 'required', 'string', 'min:8'],
         ]);
         if ($v->fails()) throw new ShopException('validation: '.$v->errors()->first(), 422);

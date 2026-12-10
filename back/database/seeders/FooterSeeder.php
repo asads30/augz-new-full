@@ -64,5 +64,7 @@ class FooterSeeder extends Seeder
                 $column->links()->create([...$linkData, 'position' => $position + 1]);
             }
         }
+
+        $this->call(RegistryFooterSeeder::class);
     }
 }

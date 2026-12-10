@@ -20,6 +20,12 @@ class User extends Authenticatable
         return ($this->role ?? 'admin') === 'admin';
     }
 
+    /** Администратор реестра (или общий админ). Роль registry отдельна от ролей магазина. */
+    public function canRegistry(): bool
+    {
+        return in_array($this->role ?? 'admin', ['admin', 'registry'], true);
+    }
+
     protected function casts(): array
     {
         return [

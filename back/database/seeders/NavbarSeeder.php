@@ -57,5 +57,7 @@ class NavbarSeeder extends Seeder
         foreach ($links as $link) {
             NavbarLink::create($link);
         }
+
+        $this->call(RegistryNavbarSeeder::class);
     }
 }
