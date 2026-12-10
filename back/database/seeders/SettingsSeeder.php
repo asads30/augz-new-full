@@ -36,12 +36,11 @@ class SettingsSeeder extends Seeder
                 'to'    => '18:00',
             ],
 
+            // настоящие аккаунты ассоциации (10.12.2026); Facebook и LinkedIn были заготовками — убраны
             'socials' => [
-                ['id' => 'telegram',  'name' => 'Telegram',  'handle' => '@augz_uz',        'url' => 'https://t.me/augz_uz',                              'icon' => 'mdi:send'],
-                ['id' => 'facebook',  'name' => 'Facebook',  'handle' => 'augz.uz',          'url' => 'https://facebook.com/augz.uz',                      'icon' => 'mdi:facebook'],
-                ['id' => 'instagram', 'name' => 'Instagram', 'handle' => '@augz_uz',         'url' => 'https://instagram.com/augz_uz',                     'icon' => 'mdi:instagram'],
-                ['id' => 'linkedin',  'name' => 'LinkedIn',  'handle' => 'augz-uzbekistan',  'url' => 'https://linkedin.com/company/augz-uzbekistan',      'icon' => 'mdi:linkedin'],
-                ['id' => 'youtube',   'name' => 'YouTube',   'handle' => 'АУГЗ Канал',       'url' => 'https://youtube.com/@augz',                         'icon' => 'mdi:youtube'],
+                ['id' => 'telegram',  'name' => 'Telegram',  'handle' => '@uzbtender', 'url' => 'https://t.me/uzbtender',            'icon' => 'mdi:send'],
+                ['id' => 'instagram', 'name' => 'Instagram', 'handle' => '@dxu.uz',    'url' => 'https://www.instagram.com/dxu.uz', 'icon' => 'mdi:instagram'],
+                ['id' => 'youtube',   'name' => 'YouTube',   'handle' => '@dxu_uz',    'url' => 'https://youtube.com/@dxu_uz',      'icon' => 'mdi:youtube'],
             ],
 
             'departments' => [
